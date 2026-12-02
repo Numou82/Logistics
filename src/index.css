@@ -1,7 +1,0 @@
-@import "tailwindcss";
-
-@media print {
-  body {
-    background: #ffffff !important;
-  }
-}
