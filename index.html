@@ -2222,24 +2222,244 @@
       `;
     }
 
-    function buildItemComparisonRows(list, supplierNames) {
+    function getAllSupplierNames() {
+      const set = new Set(SUPPLIERS_DATA.map(s => s.name));
+      SUPPLIER_QUOTES.forEach(q => {
+        Object.keys(q.quotes || {}).forEach(sn => set.add(sn));
+      });
+      return Array.from(set);
+    }
+
+    function ensureSupplierExists(name) {
+      const clean = (name || '').trim();
+      if (!clean) return;
+      const exists = SUPPLIERS_DATA.some(s => s.name.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        const nextId = 'SUP-' + String(SUPPLIERS_DATA.length + 1).padStart(2, '0');
+        SUPPLIERS_DATA.push({
+          id: nextId,
+          name: clean,
+          category: 'General',
+          contact: 'TBD',
+          phone: '-',
+          email: '-',
+          leadTime: '3 Days',
+          rating: '4.5',
+          status: 'Active'
+        });
+      }
+    }
+
+    function getRowTopFiveSuppliers(row) {
+      const entries = Object.entries((row && row.quotes) || {});
+      return entries
+        .map(([name, price]) => ({ name, price: Number(price) }))
+        .filter(s => !Number.isNaN(s.price))
+        .sort((a, b) => a.price - b.price)
+        .slice(0, 5);
+    }
+
+    function getPriceTierClass(rankIndex, totalCount) {
+      if (totalCount <= 1) return 'bg-emerald-50/70 text-emerald-800 border-emerald-100';
+      if (rankIndex === 0) return 'bg-emerald-50 text-emerald-800 font-bold border-emerald-100';
+      if (rankIndex === 1) return 'bg-lime-50/80 text-lime-800 font-semibold border-lime-100';
+      if (rankIndex === 2) return 'bg-amber-50/80 text-amber-800 font-medium border-amber-100';
+      if (rankIndex === 3) return 'bg-orange-50/80 text-orange-800 border-orange-100';
+      return 'bg-rose-50/80 text-rose-800 border-rose-100';
+    }
+
+    function openAddItemComparisonModal(existingCode = null) {
+      const allSuppliers = getAllSupplierNames();
+      const existingRow = existingCode
+        ? SUPPLIER_QUOTES.find(q => q.itemCode.toUpperCase() === existingCode.toUpperCase())
+        : null;
+      const masterMap = getItemMasterMap();
+      const initialSlots = existingRow
+        ? Object.entries(existingRow.quotes || {}).slice(0, 5).map(([supplier, price]) => ({ supplier, price }))
+        : [{ supplier: allSuppliers[0] || '', price: '' }];
+
+      openModal(`
+        <div class="p-6 overflow-y-auto custom-scrollbar">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${existingRow ? 'Edit Unique Supplier Quotes — ' + existingRow.itemCode : 'Add Item with Unique Suppliers (Up to 5)'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form id="item-comparison-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Item Code *</label>
+                <input name="itemCode" required ${existingRow ? 'readonly' : ''} list="comp-item-codes"
+                  value="${existingRow ? existingRow.itemCode : ''}"
+                  oninput="autoFillComparisonItem(this.value)"
+                  placeholder="e.g., ITM-101"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 ${existingRow ? 'bg-slate-100' : 'bg-white'} outline-none focus:border-brand-600" />
+                <datalist id="comp-item-codes">
+                  ${Object.keys(masterMap).map(code => `<option value="${code}">${masterMap[code].name}</option>`).join('')}
+                </datalist>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Item Name *</label>
+                <input name="itemName" id="comp-item-name" required value="${existingRow ? existingRow.itemName : ''}"
+                  placeholder="Item Name"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">UOM *</label>
+                <input name="uom" id="comp-item-uom" required value="${existingRow ? existingRow.uom : 'Unit'}"
+                  placeholder="Box, Kg, Unit"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="flex items-center justify-between mb-2">
+                <p class="font-semibold text-slate-700">Unique Suppliers & Quotes (Max 5 per item)</p>
+                <button type="button" onclick="addComparisonSupplierSlot()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px]">
+                  + Add Supplier Slot
+                </button>
+              </div>
+              <datalist id="all-suppliers-list">
+                ${allSuppliers.map(s => `<option value="${s}"></option>`).join('')}
+              </datalist>
+              <div id="comparison-supplier-slots" class="space-y-2">
+                ${initialSlots.map((slot, idx) => `
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 comp-slot">
+                    <div class="sm:col-span-7">
+                      <input type="text" list="all-suppliers-list" name="sup_name_${idx}" value="${slot.supplier}" required
+                        placeholder="Type or pick unique supplier name..."
+                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-brand-600" />
+                    </div>
+                    <div class="sm:col-span-4">
+                      <input type="number" step="0.01" min="0" name="sup_price_${idx}" value="${slot.price}" required
+                        placeholder="Price (KWD)"
+                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-brand-600" />
+                    </div>
+                    <div class="sm:col-span-1 text-right">
+                      <button type="button" onclick="this.closest('.comp-slot').remove()" class="text-rose-500 hover:text-rose-700 px-1.5 py-1" title="Remove">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Save Comparison</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('item-comparison-form').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const code = String(fd.get('itemCode') || '').trim().toUpperCase();
+        const name = String(fd.get('itemName') || '').trim();
+        const uom = String(fd.get('uom') || 'Unit').trim();
+        if (!code || !name) return;
+
+        const slotEls = Array.from(document.querySelectorAll('#comparison-supplier-slots .comp-slot')).slice(0, 5);
+        const quotes = {};
+        for (const el of slotEls) {
+          const inputs = el.querySelectorAll('input');
+          const supName = String(inputs[0]?.value || '').trim();
+          const rawPrice = inputs[1]?.value;
+          if (!supName || rawPrice === undefined || String(rawPrice).trim() === '') continue;
+          const num = Number(rawPrice);
+          if (!Number.isNaN(num) && num >= 0) {
+            ensureSupplierExists(supName);
+            quotes[supName] = num;
+          }
+        }
+
+        if (existingRow) {
+          existingRow.itemName = name;
+          existingRow.uom = uom;
+          existingRow.quotes = quotes;
+          addLog(`Item comparison updated (${code})`, code, `${Object.keys(quotes).length} unique suppliers`);
+        } else {
+          SUPPLIER_QUOTES.unshift({ itemCode: code, itemName: name, uom, quotes });
+          addLog(`Item added to comparison (${code})`, '-', `${name} (${Object.keys(quotes).length} unique suppliers)`);
+        }
+
+        closeModal();
+        navigateTo('item-comparison');
+        showToast(`Saved comparison for ${code} (${Object.keys(quotes).length} unique suppliers).`, 'success');
+      };
+    }
+
+    function addComparisonSupplierSlot() {
+      const container = document.getElementById('comparison-supplier-slots');
+      if (!container) return;
+      const count = container.querySelectorAll('.comp-slot').length;
+      if (count >= 5) {
+        showToast('Maximum 5 unique suppliers per item comparison.', 'warning');
+        return;
+      }
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 comp-slot';
+      div.innerHTML = `
+        <div class="sm:col-span-7">
+          <input type="text" list="all-suppliers-list" name="sup_name_${count}" required
+            placeholder="Type or pick unique supplier name..."
+            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-brand-600" />
+        </div>
+        <div class="sm:col-span-4">
+          <input type="number" step="0.01" min="0" name="sup_price_${count}" required
+            placeholder="Price (KWD)"
+            class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-brand-600" />
+        </div>
+        <div class="sm:col-span-1 text-right">
+          <button type="button" onclick="this.closest('.comp-slot').remove()" class="text-rose-500 hover:text-rose-700 px-1.5 py-1" title="Remove">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function autoFillComparisonItem(code) {
+      const map = getItemMasterMap();
+      const item = map[(code || '').trim().toUpperCase()];
+      if (!item) return;
+      const nameEl = document.getElementById('comp-item-name');
+      const uomEl = document.getElementById('comp-item-uom');
+      if (nameEl && !nameEl.value) nameEl.value = item.name;
+      if (uomEl && item.uom) uomEl.value = item.uom;
+    }
+
+    function buildItemComparisonRows(list) {
       if (!list.length) {
-        return `<tr><td colspan="${2 + supplierNames.length}" class="px-4 py-8 text-center text-slate-400">No matching items found.</td></tr>`;
+        return `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No matching items or suppliers found.</td></tr>`;
       }
       return list.map(row => {
-        const prices = Object.values(row.quotes);
-        const minP = Math.min(...prices);
-        const cells = supplierNames.map(sn => {
-          const p = row.quotes[sn];
-          if (p === undefined) return `<td class="px-4 py-3 text-slate-300 text-center">—</td>`;
-          const isBest = p === minP;
-          return `<td class="px-4 py-3 text-center ${isBest ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700'}">${p.toFixed(2)} ${isBest ? '<i class="fa-solid fa-check text-[10px] ml-1"></i>' : ''}</td>`;
+        const slots = getRowTopFiveSuppliers(row);
+        const minP = slots.length ? slots[0].price : null;
+        const cells = Array.from({ length: 5 }, (_, idx) => {
+          const s = slots[idx];
+          if (!s) return `<td class="px-4 py-3 text-slate-300 text-center">—</td>`;
+          const isBest = minP !== null && s.price === minP && idx === 0;
+          const tierClass = getPriceTierClass(idx, slots.length);
+          return `
+            <td class="px-4 py-3 text-center whitespace-nowrap border-l ${tierClass}">
+              <div class="text-[11px] font-semibold truncate max-w-[140px] mx-auto" title="${s.name}">${s.name}</div>
+              <div class="text-xs">${s.price.toFixed(2)} ${isBest ? '<i class="fa-solid fa-check text-[10px] ml-0.5"></i>' : ''}</div>
+            </td>
+          `;
         }).join('');
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-mono font-semibold text-slate-700">${row.itemCode}</td>
+            <td class="px-4 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap">${row.itemCode}</td>
             <td class="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">${row.itemName}</td>
             ${cells}
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button type="button" onclick="openAddItemComparisonModal('${row.itemCode}')"
+                class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold">
+                Edit Quotes
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -2247,29 +2467,35 @@
 
     function filterItemComparison(q) {
       const term = (q || '').trim().toLowerCase();
-      const supplierNames = SUPPLIERS_DATA.map(s => s.name);
-      const filtered = SUPPLIER_QUOTES.filter(row =>
-        row.itemCode.toLowerCase().includes(term) ||
-        row.itemName.toLowerCase().includes(term)
-      );
+      const filtered = SUPPLIER_QUOTES.filter(row => {
+        const supMatch = Object.keys(row.quotes || {}).some(sn => sn.toLowerCase().includes(term));
+        return row.itemCode.toLowerCase().includes(term) ||
+               row.itemName.toLowerCase().includes(term) ||
+               supMatch;
+      });
       const tbody = document.getElementById('item-comp-tbody');
-      if (tbody) tbody.innerHTML = buildItemComparisonRows(filtered, supplierNames);
+      if (tbody) tbody.innerHTML = buildItemComparisonRows(filtered);
     }
 
     function renderItemComparisonView() {
-      const supplierNames = SUPPLIERS_DATA.map(s => s.name);
       return `
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
           <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Item-by-Item Supplier Price Matrix (KWD)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Green cells indicate the lowest available quote per item.</p>
+              <h3 class="text-sm font-bold text-slate-900">5-Supplier Item Price Comparison (KWD)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Each item can have its own unique suppliers (up to 5). Green cells indicate the lowest quote for that item.</p>
             </div>
-            <div class="relative w-full sm:w-64">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="item-comp-search" oninput="filterItemComparison(this.value)"
-                placeholder="Type item code or name..."
-                class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="item-comp-search" oninput="filterItemComparison(this.value)"
+                  placeholder="Search code, item, or supplier..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+              </div>
+              <button type="button" onclick="openAddItemComparisonModal()"
+                class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> Add Item
+              </button>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -2278,10 +2504,15 @@
                 <tr>
                   <th class="px-4 py-3 font-semibold">Code</th>
                   <th class="px-4 py-3 font-semibold">Item</th>
-                  ${supplierNames.map(n => `<th class="px-4 py-3 font-semibold text-center whitespace-nowrap">${n}</th>`).join('')}
+                  <th class="px-4 py-3 font-semibold text-center">Supplier 1</th>
+                  <th class="px-4 py-3 font-semibold text-center">Supplier 2</th>
+                  <th class="px-4 py-3 font-semibold text-center">Supplier 3</th>
+                  <th class="px-4 py-3 font-semibold text-center">Supplier 4</th>
+                  <th class="px-4 py-3 font-semibold text-center">Supplier 5</th>
+                  <th class="px-4 py-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody id="item-comp-tbody" class="divide-y divide-slate-100 text-xs">${buildItemComparisonRows(SUPPLIER_QUOTES, supplierNames)}</tbody>
+              <tbody id="item-comp-tbody" class="divide-y divide-slate-100 text-xs">${buildItemComparisonRows(SUPPLIER_QUOTES)}</tbody>
             </table>
           </div>
         </div>
