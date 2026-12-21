@@ -2594,12 +2594,92 @@
       });
     }
 
+    let selectedItemMasterCodes = new Set();
+
+    function toggleSelectAllItemMaster(checked) {
+      const checkboxes = document.querySelectorAll('.item-master-checkbox');
+      selectedItemMasterCodes.clear();
+      checkboxes.forEach(cb => {
+        cb.checked = checked;
+        if (checked) selectedItemMasterCodes.add(cb.dataset.code);
+      });
+      updateItemMasterSelectionBar();
+    }
+
+    function toggleItemMasterSelection(code, checked) {
+      if (checked) selectedItemMasterCodes.add(code);
+      else selectedItemMasterCodes.delete(code);
+      updateItemMasterSelectionBar();
+    }
+
+    function updateItemMasterSelectionBar() {
+      const bar = document.getElementById('item-master-bulk-bar');
+      const countEl = document.getElementById('item-master-selected-count');
+      const selectAllEl = document.getElementById('item-master-select-all');
+      const checkboxes = Array.from(document.querySelectorAll('.item-master-checkbox'));
+      if (countEl) countEl.textContent = selectedItemMasterCodes.size;
+      if (bar) {
+        if (selectedItemMasterCodes.size > 0) bar.classList.remove('hidden');
+        else bar.classList.add('hidden');
+      }
+      if (selectAllEl) {
+        selectAllEl.checked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      }
+    }
+
+    function exportSelectedItemMasterExcel() {
+      if (selectedItemMasterCodes.size === 0) { showToast('Select at least one item first.', 'warning'); return; }
+      const map = getItemMasterMap();
+      const header = 'Item Code,Item Name,Origin,UOM,Category,Unit Price (KWD),Supplier Name\n';
+      const rows = Array.from(selectedItemMasterCodes).map(code => {
+        const m = map[code];
+        if (!m) return '';
+        return `"${code}","${m.name}","${m.origin || ''}","${m.uom || ''}","${m.category || 'General'}",${Number(m.unitPrice || 0).toFixed(2)},"${m.supplierName || ''}"`;
+      }).filter(Boolean).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Selected_Item_Master_${nowParts().date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${selectedItemMasterCodes.size} selected item(s).`, 'success');
+    }
+
+    function bulkDeleteSelectedItemMaster() {
+      if (selectedItemMasterCodes.size === 0) { showToast('Select at least one item first.', 'warning'); return; }
+      const count = selectedItemMasterCodes.size;
+      confirmAction({
+        title: `Delete ${count} Selected Item(s)?`,
+        message: `Are you sure you want to remove <strong>${count}</strong> selected item(s) from Item Master?`,
+        confirmText: 'Delete Selected',
+        danger: true,
+        onConfirm: () => {
+          const map = getItemMasterMap();
+          Array.from(selectedItemMasterCodes).forEach(code => {
+            delete map[code];
+            delete ITEM_MASTER[code];
+          });
+          addLog('Bulk Item Master delete', `${count} items`, 'Deleted');
+          selectedItemMasterCodes.clear();
+          saveState();
+          navigateTo('item-master');
+          showToast(`Deleted ${count} selected item(s).`, 'info');
+        }
+      });
+    }
+
     function buildItemMasterRows(items) {
       if (!items.length) {
-        return `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No matching items found in Item Master.</td></tr>`;
+        return `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No matching items found in Item Master.</td></tr>`;
       }
       return items.map(i => `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-slate-50 ${selectedItemMasterCodes.has(i.code) ? 'bg-brand-50/40' : ''}">
+          <td class="px-4 py-3 whitespace-nowrap">
+            <input type="checkbox" class="item-master-checkbox rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+              data-code="${i.code}" ${selectedItemMasterCodes.has(i.code) ? 'checked' : ''}
+              onchange="toggleItemMasterSelection('${i.code}', this.checked)" />
+          </td>
           <td class="px-4 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap">${i.code}</td>
           <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${i.name}</td>
           <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${i.origin || '-'}</td>
@@ -2662,10 +2742,26 @@
               </button>
             </div>
           </div>
+          <div id="item-master-bulk-bar" class="${selectedItemMasterCodes.size > 0 ? '' : 'hidden '}px-5 py-2.5 bg-brand-50 border-b border-brand-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-semibold text-brand-900">
+              <span id="item-master-selected-count">${selectedItemMasterCodes.size}</span> item(s) selected
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportSelectedItemMasterExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Export Selected</button>
+              <button type="button" onclick="bulkDeleteSelectedItemMaster()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Delete Selected</button>
+            </div>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                 <tr>
+                  <th class="px-4 py-3 font-semibold whitespace-nowrap">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                      <input type="checkbox" id="item-master-select-all" onchange="toggleSelectAllItemMaster(this.checked)"
+                        class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
+                      <span>All Items</span>
+                    </label>
+                  </th>
                   <th class="px-4 py-3 font-semibold">Item Code</th>
                   <th class="px-4 py-3 font-semibold">Item Name</th>
                   <th class="px-4 py-3 font-semibold">Origin</th>
