@@ -1639,16 +1639,16 @@
                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
                   </div>
                   <div>
-                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="Origin (Select Desired Country)">Origin (Select Desired Count...)</label>
-                    <select name="origin" id="so-origin" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none">
-                      <option value="">Select Origin...</option>
-                      ${ORIGIN_OPTIONS.map(c => `<option value="${c}">${c}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div>
                     <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="UOM (Auto from Master)">UOM (Auto from Master)</label>
                     <input type="text" name="uom" id="so-uom" required placeholder="UOM (e.g. Kg, Bag)"
                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="Origin (Based on Item Code)">Origin (From Item Code)</label>
+                    <select name="origin" id="so-origin" disabled
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-600 outline-none">
+                      <option value="">Select Item Code first...</option>
+                    </select>
                   </div>
                   <div>
                     <label class="font-semibold text-slate-700 block mb-1.5">Request Qty</label>
@@ -1778,15 +1778,37 @@
       `;
     }
 
+    function getOriginsForItemCode(code) {
+      const map = getItemMasterMap();
+      const key = (code || '').trim().toUpperCase();
+      const item = map[key] || map[(code || '').trim()];
+      if (!item || !item.origin) return [];
+      if (Array.isArray(item.origin)) return item.origin.filter(Boolean);
+      return String(item.origin).split(/[,|]/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function refreshOrderOriginOptions(code) {
+      const originSelect = document.getElementById('so-origin');
+      if (!originSelect) return;
+      const origins = getOriginsForItemCode(code);
+      if (origins.length > 0) {
+        originSelect.innerHTML = origins.map(o => `<option value="${o}">${o}</option>`).join('');
+        originSelect.disabled = false;
+      } else {
+        originSelect.innerHTML = `<option value="">Select Item Code first...</option>`;
+        originSelect.disabled = true;
+      }
+    }
+
     function autoFillItemMaster(code) {
-      const item = ITEM_MASTER[code.trim().toUpperCase()] || ITEM_MASTER[code.trim()];
+      const map = getItemMasterMap();
+      const item = map[code.trim().toUpperCase()] || map[code.trim()];
+      refreshOrderOriginOptions(code);
       if (!item) return;
       const nameEl = document.getElementById('so-item-name');
       const uomEl = document.getElementById('so-uom');
-      const originEl = document.getElementById('so-origin');
       if (nameEl) nameEl.value = item.name;
       if (uomEl) uomEl.value = item.uom;
-      if (originEl) originEl.value = item.origin;
     }
 
     function submitInlineStoreOrder(e) {
@@ -1801,7 +1823,7 @@
         id: newId,
         itemCode: data.itemCode.trim(),
         itemName: data.itemName.trim(),
-        origin: data.origin || 'N/A',
+        origin: data.origin || (getOriginsForItemCode(data.itemCode)[0] || 'N/A'),
         uom: data.uom.trim(),
         qty: Number(data.qty),
         receivedQty: 0,
@@ -2498,7 +2520,7 @@
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
             </div>
             <div>
-              <label class="font-semibold text-slate-700 block mb-1">Origin *</label>
+              <label class="font-semibold text-slate-700 block mb-1">Origin(s) * <span class="text-[10px] font-normal text-slate-400">(comma-separated for multiple)</span></label>
               <input name="origin" required value="${existing ? existing.origin : ''}" placeholder="e.g., India"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
             </div>
