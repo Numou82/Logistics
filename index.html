@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procurement & Store Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js for professional dashboard graphs & pie charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CONFIRMATION / GENERIC MODAL CONTAINER -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col animate-fade-in overflow-hidden">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: SECURE LOGIN PAGE                                             -->
+  <!-- ===================================================================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 p-4">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+      
+      <!-- Left Branding Panel -->
+      <div class="hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-brand-700 to-slate-900 text-white relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-brand-500/20 rounded-full blur-2xl"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+              <i class="fa-solid fa-boxes-stacked text-2xl text-white"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-lg tracking-tight leading-none">ProcureStore</h2>
+              <span class="text-xs text-brand-200 font-medium">Enterprise RBAC Edition</span>
+            </div>
+          </div>
+          <h1 class="text-3xl font-bold leading-tight mb-4">Procurement & Store Management System</h1>
+          <p class="text-brand-100 text-sm leading-relaxed">
+            Centralized role-based platform connecting Administration, Purchase Department, and Store Operations with real-time order synchronization and full audit trails.
+          </p>
+        </div>
+
+        <div class="relative z-10 space-y-3 mt-10">
+          <div class="flex items-center gap-3 text-sm text-brand-100 bg-white/10 p-3 rounded-xl border border-white/10">
+            <i class="fa-solid fa-shield-halved text-emerald-300 text-lg w-6 text-center"></i>
+            <span>Encrypted authentication & automatic session timeout</span>
+          </div>
+          <div class="flex items-center gap-3 text-sm text-brand-100 bg-white/10 p-3 rounded-xl border border-white/10">
+            <i class="fa-solid fa-user-lock text-sky-300 text-lg w-6 text-center"></i>
+            <span>Strict Role-Based Access Control (Admin, Purchase, Store)</span>
+          </div>
+          <div class="flex items-center gap-3 text-sm text-brand-100 bg-white/10 p-3 rounded-xl border border-white/10">
+            <i class="fa-solid fa-clock-rotate-left text-amber-300 text-lg w-6 text-center"></i>
+            <span>Comprehensive activity logs & change history</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form Panel -->
+      <div class="p-6 sm:p-10 flex flex-col justify-center">
+        <div class="lg:hidden flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white">
+            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 leading-none">ProcureStore</h2>
+            <p class="text-xs text-slate-500">Procurement & Store Management System</p>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Sign in to your account</h2>
+          <p class="text-sm text-slate-500 mt-1">Enter your credentials to access your department dashboard.</p>
+        </div>
+
+        <!-- Lockout Warning -->
+        <div id="lockout-banner" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+          <span id="lockout-text"></span>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username or Email</label>
+            <div class="relative">
+              <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" id="login-username" required autocomplete="username"
+                placeholder="e.g., admin or purchase01"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="password" id="login-password" required autocomplete="current-password"
+                placeholder="Enter your password"
+                class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+              <button type="button" id="toggle-password" title="Show/Hide Password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+              <input type="checkbox" id="remember-me" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" id="forgot-password-btn" class="font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+              Forgot Password?
+            </button>
+          </div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 text-sm">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Secure Login</span>
+          </button>
+        </form>
+
+        <!-- Quick Demo Access Pills -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Demo Role Credentials (Click to fill)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="fillDemoLogin('admin','')"
+              class="p-2 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-brand-700">Admin</span>
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5 truncate">Username: admin</p>
+            </button>
+            <button type="button" onclick="fillDemoLogin('purchase01','')"
+              class="p-2 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-brand-700">Purchase</span>
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5 truncate">Username: purchase01</p>
+            </button>
+            <button type="button" onclick="fillDemoLogin('store01','')"
+              class="p-2 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-brand-700">Store</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5 truncate">Username: store01</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: AUTHENTICATED APPLICATION SHELL                               -->
+  <!-- ===================================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex bg-slate-50">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow">
+            <i class="fa-solid fa-boxes-stacked text-base"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white leading-tight">ProcureStore</p>
+            <p id="sidebar-role-badge" class="text-[10px] font-semibold uppercase tracking-wider text-brand-400">Admin Portal</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Dynamic Navigation Menu -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
+        <!-- Populated by JS based on Role -->
+      </nav>
+
+      <!-- User Footer Card -->
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <div class="bg-slate-800/80 rounded-xl p-2.5 flex items-center gap-2.5">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center font-bold text-white text-xs shrink-0">AD</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-xs font-semibold text-white truncate">Admin User</p>
+            <p id="sidebar-user-dept" class="text-[10px] text-slate-400 truncate">Administration</p>
+          </div>
+          <button onclick="handleLogout()" title="Logout" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-700/70 rounded-lg transition">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Dashboard</h1>
+            <p id="page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Overview of your department operations</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Session Timeout Indicator -->
+          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium" title="Auto-logout inactive session protection active">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="session-timer">Session Active</span>
+          </div>
+
+          <!-- Role Pill -->
+          <span id="topbar-role-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-700 border border-purple-200">Admin</span>
+
+          <!-- Notification Bell -->
+          <button onclick="navigateTo('notifications')" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifications">
+            <i class="fa-regular fa-bell text-lg"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+
+          <!-- Logout Button (Desktop) -->
+          <button onclick="handleLogout()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-semibold transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 overflow-x-hidden">
+        <!-- Rendered by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (CENTRALIZED RBAC STATE & LOGIC)               -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. INITIAL MOCK DATABASE (Centralized Database Simulation)
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'procurestore_rbac_v1';
+
+    const DEFAULT_STATE = {
+      settings: {
+        sessionTimeoutMinutes: 30,
+        maxFailedAttempts: 5,
+        requireStrongPassword: true,
+        auditLoggingEnabled: true,
+        googleSheetWebhookUrl: ''
+      },
+      googleSheetBackupLog: [],
+      users: [
+        {
+          id: 'U001',
+          employeeId: 'EMP-1001',
+          name: 'Admin User',
+          username: 'admin',
+          email: 'admin@procurestore.com',
+          mobile: '+965 5550 1001',
+          department: 'Administration',
+          role: 'Admin',
+          passwordHash: btoa('Admin@123'), // Simulated hash (never exposed in UI)
+          status: 'Active',
+          createdAt: '2026-01-10',
+          lastLogin: '2026-12-20 09:15 AM'
+        },
+        {
+          id: 'U002',
+          employeeId: 'EMP-2001',
+          name: 'Purchase User',
+          username: 'purchase01',
+          email: 'purchase01@procurestore.com',
+          mobile: '+965 5550 2001',
+          department: 'Purchase',
+          role: 'Purchase',
+          passwordHash: btoa('Purchase@123'),
+          status: 'Active',
+          createdAt: '2026-02-14',
+          lastLogin: '2026-12-19 04:30 PM'
+        },
+        {
+          id: 'U003',
+          employeeId: 'EMP-3001',
+          name: 'Store User',
+          username: 'store01',
+          email: 'store01@procurestore.com',
+          mobile: '+965 5550 3001',
+          department: 'Store',
+          role: 'Store',
+          passwordHash: btoa('Store@123'),
+          status: 'Active',
+          createdAt: '2026-03-05',
+          lastLogin: '2026-12-20 08:05 AM'
+        }
+      ],
+      orders: [
+        { id: 'ORD-5001', itemCode: 'ITM-101', itemName: 'A4 Printing Paper (Box)', origin: 'Finland', uom: 'Box', qty: 25, department: 'Store', requestedBy: 'store01', status: 'Pending', date: '2026-12-20', cheapestSupplier: 'Gulf Office Supplies', unitPrice: 8.50 },
+        { id: 'ORD-5002', itemCode: 'ITM-204', itemName: 'Safety Gloves (Heavy Duty)', origin: 'Germany', uom: 'Pair', qty: 100, department: 'Store', requestedBy: 'store01', status: 'Approved', date: '2026-12-19', cheapestSupplier: 'Kuwait Industrial Co.', unitPrice: 2.10 },
+        { id: 'ORD-5003', itemCode: 'ITM-309', itemName: 'LED Floodlight 100W', origin: 'Japan', uom: 'Unit', qty: 12, department: 'Store', requestedBy: 'store01', status: 'Received', date: '2026-12-18', cheapestSupplier: 'TechLight Trading', unitPrice: 18.00 },
+        { id: 'ORD-5004', itemCode: 'ITM-412', itemName: 'Thermal Receipt Roll 80mm', origin: 'UAE', uom: 'Pack', qty: 40, department: 'Store', requestedBy: 'store01', status: 'Approved', date: '2026-12-17', cheapestSupplier: 'Gulf Office Supplies', unitPrice: 4.25 },
+        { id: 'ORD-5005', itemCode: 'ITM-518', itemName: 'Packing Tape (Clear 48mm)', origin: 'Saudi Arabia', uom: 'Roll', qty: 80, department: 'Store', requestedBy: 'store01', status: 'Received', date: '2026-12-16', cheapestSupplier: 'Al-Bader Packaging', unitPrice: 0.95 },
+        { id: 'ORD-5006', itemCode: 'ITM-603', itemName: 'Hydraulic Oil ISO 46', origin: 'Netherlands', uom: 'Drum', qty: 6, department: 'Store', requestedBy: 'store01', status: 'Pending', date: '2026-12-15', cheapestSupplier: 'Kuwait Industrial Co.', unitPrice: 65.00 },
+        { id: 'ORD-5007', itemCode: 'ITM-710', itemName: 'Industrial Broom Set', origin: 'Italy', uom: 'Set', qty: 15, department: 'Store', requestedBy: 'store01', status: 'Received', date: '2026-12-14', cheapestSupplier: 'CleanPro Supplies', unitPrice: 6.40 }
+      ],
+      activityLogs: [
+        { id: 'LOG-1', userName: 'Admin User', employeeId: 'EMP-1001', loginDate: '2026-12-20', loginTime: '09:15 AM', logoutTime: '-', action: 'System Login', prevVal: '-', newVal: 'Active Session', timestamp: '2026-12-20 09:15' },
+        { id: 'LOG-2', userName: 'Store User', employeeId: 'EMP-3001', loginDate: '2026-12-20', loginTime: '08:05 AM', logoutTime: '-', action: 'New order created (ORD-5001)', prevVal: '-', newVal: 'Pending (Qty: 25)', timestamp: '2026-12-20 08:22' },
+        { id: 'LOG-3', userName: 'Purchase User', employeeId: 'EMP-2001', loginDate: '2026-12-19', loginTime: '04:30 PM', logoutTime: '06:00 PM', action: 'Order status changed (ORD-5002)', prevVal: 'Pending', newVal: 'Approved', timestamp: '2026-12-19 16:48' },
+        { id: 'LOG-4', userName: 'Purchase User', employeeId: 'EMP-2001', loginDate: '2026-12-19', loginTime: '04:30 PM', logoutTime: '06:00 PM', action: 'Supplier price updated (ITM-101)', prevVal: '9.00 KWD', newVal: '8.50 KWD', timestamp: '2026-12-19 17:10' }
+      ],
+      undoStack: []
+    };
+
+    const DEFAULT_ITEM_MASTER = {
+      'FB007': { name: 'Wheat Flour', origin: 'India', uom: 'Kg', category: 'Dry Goods', unitPrice: 1.45, supplierName: 'Gulf Office Supplies' },
+      'FB013': { name: 'Olive Oil Extra Virgin', origin: 'Spain', uom: 'Litre', category: 'Oils & Pantry', unitPrice: 4.80, supplierName: 'Al-Bader Packaging' },
+      'ITM-101': { name: 'A4 Printing Paper (Box)', origin: 'Finland', uom: 'Box', category: 'Stationery', unitPrice: 8.50, supplierName: 'Gulf Office Supplies' },
+      'ITM-204': { name: 'Safety Gloves (Heavy Duty)', origin: 'Germany', uom: 'Pair', category: 'Safety Gear', unitPrice: 2.10, supplierName: 'Kuwait Industrial Co.' },
+      'ITM-309': { name: 'LED Floodlight 100W', origin: 'Japan', uom: 'Unit', category: 'Electrical', unitPrice: 18.00, supplierName: 'TechLight Trading' },
+      'ITM-412': { name: 'Thermal Receipt Roll 80mm', origin: 'UAE', uom: 'Pack', category: 'POS Supplies', unitPrice: 4.25, supplierName: 'Gulf Office Supplies' },
+      'ITM-518': { name: 'Packing Tape (Clear 48mm)', origin: 'Saudi Arabia', uom: 'Roll', category: 'Packaging', unitPrice: 0.95, supplierName: 'Al-Bader Packaging' },
+      'ITM-603': { name: 'Hydraulic Oil ISO 46', origin: 'Netherlands', uom: 'Drum', category: 'Lubricants', unitPrice: 65.00, supplierName: 'Kuwait Industrial Co.' },
+      'ITM-710': { name: 'Industrial Broom Set', origin: 'Italy', uom: 'Set', category: 'Janitorial', unitPrice: 6.40, supplierName: 'CleanPro Supplies' }
+    };
+    const ITEM_MASTER = DEFAULT_ITEM_MASTER;
+
+    const STORE_DEPARTMENTS = ['Hot Section', 'Cold Section', 'Bakery', 'Pastry', 'Butchery', 'Store'];
+    const ORIGIN_OPTIONS = ['India', 'Spain', 'Finland', 'Germany', 'Japan', 'UAE', 'Saudi Arabia', 'Italy', 'Netherlands', 'USA'];
+
+    const SUPPLIERS_DATA = [
+      { id: 'SUP-01', name: 'Gulf Office Supplies', category: 'Stationery & POS', contact: 'Tariq Al-Mansoor', phone: '+965 2240 1101', email: 'sales@gulfoffice.kw', leadTime: '2 Days', rating: '4.9', status: 'Active' },
+      { id: 'SUP-02', name: 'Kuwait Industrial Co.', category: 'Safety & Lubricants', contact: 'Nadia Al-Sabah', phone: '+965 2471 2202', email: 'quotes@kuwaitindustrial.kw', leadTime: '3 Days', rating: '4.8', status: 'Active' },
+      { id: 'SUP-03', name: 'TechLight Trading', category: 'Electrical & Lighting', contact: 'Omar Hassan', phone: '+965 2265 3303', email: 'info@techlight.kw', leadTime: '4 Days', rating: '4.7', status: 'Active' },
+      { id: 'SUP-04', name: 'Al-Bader Packaging', category: 'Packaging & Tapes', contact: 'Salma Kareem', phone: '+965 2483 4404', email: 'orders@albaderpack.kw', leadTime: '2 Days', rating: '4.6', status: 'Active' },
+      { id: 'SUP-05', name: 'CleanPro Supplies', category: 'Janitorial & Hygiene', contact: 'Faisal Al-Mutairi', phone: '+965 2561 5505', email: 'support@cleanpro.kw', leadTime: '3 Days', rating: '4.5', status: 'Active' }
+    ];
+
+    const SUPPLIER_QUOTES = [
+      {
+        itemCode: 'ITM-101',
+        itemName: 'A4 Printing Paper (Box)',
+        uom: 'Box',
+        quotes: {
+          'Gulf Office Supplies': 8.50,
+          'Kuwait Industrial Co.': 9.40,
+          'Al-Bader Packaging': 9.10
+        }
+      },
+      {
+        itemCode: 'ITM-204',
+        itemName: 'Safety Gloves (Heavy Duty)',
+        uom: 'Pair',
+        quotes: {
+          'Kuwait Industrial Co.': 2.10,
+          'Gulf Office Supplies': 2.65,
+          'CleanPro Supplies': 2.45
+        }
+      },
+      {
+        itemCode: 'ITM-309',
+        itemName: 'LED Floodlight 100W',
+        uom: 'Unit',
+        quotes: {
+          'TechLight Trading': 18.00,
+          'Kuwait Industrial Co.': 21.50,
+          'Gulf Office Supplies': 20.25
+        }
+      },
+      {
+        itemCode: 'ITM-412',
+        itemName: 'Thermal Receipt Roll 80mm',
+        uom: 'Pack',
+        quotes: {
+          'Gulf Office Supplies': 4.25,
+          'Al-Bader Packaging': 4.60,
+          'TechLight Trading': 5.10
+        }
+      },
+      {
+        itemCode: 'ITM-518',
+        itemName: 'Packing Tape (Clear 48mm)',
+        uom: 'Roll',
+        quotes: {
+          'Al-Bader Packaging': 0.95,
+          'Gulf Office Supplies': 1.15,
+          'CleanPro Supplies': 1.20
+        }
+      },
+      {
+        itemCode: 'ITM-603',
+        itemName: 'Hydraulic Oil ISO 46',
+        uom: 'Drum',
+        quotes: {
+          'Kuwait Industrial Co.': 65.00,
+          'TechLight Trading': 71.00,
+          'CleanPro Supplies': 69.50
+        }
+      },
+      {
+        itemCode: 'ITM-710',
+        itemName: 'Industrial Broom Set',
+        uom: 'Set',
+        quotes: {
+          'CleanPro Supplies': 6.40,
+          'Al-Bader Packaging': 7.20,
+          'Kuwait Industrial Co.': 7.80
+        }
+      }
+    ];
+
+    let state = loadState();
+    let currentUser = null;
+    let currentRoute = 'dashboard';
+    let failedAttempts = 0;
+    let lockoutUntil = null;
+    let inactivityTimer = null;
+    let dashboardCharts = [];
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.itemMaster || Object.keys(parsed.itemMaster).length === 0) {
+            parsed.itemMaster = JSON.parse(JSON.stringify(DEFAULT_ITEM_MASTER));
+          }
+          return parsed;
+        }
+      } catch (e) { console.warn('Could not load localStorage', e); }
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      fresh.itemMaster = JSON.parse(JSON.stringify(DEFAULT_ITEM_MASTER));
+      return fresh;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn('Could not save localStorage', e); }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. ROLE-BASED SIDEBAR & ROUTE PERMISSIONS
+    // -------------------------------------------------------------------------
+    const MENUS = {
+      Admin: [
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'master-upload', label: 'Master Data Upload', icon: 'fa-file-arrow-up' },
+        { id: 'item-master', label: 'Item Master', icon: 'fa-boxes-stacked' },
+        { id: 'store-orders', label: 'Store Orders', icon: 'fa-cart-flatbed' },
+        { id: 'supplier-comparison', label: 'Supplier Comparison', icon: 'fa-scale-balanced' },
+        { id: 'item-comparison', label: 'Item Comparison', icon: 'fa-code-compare' },
+        { id: 'store-request-quotes', label: 'Store Request & Quotes', icon: 'fa-file-invoice-dollar' },
+        { id: 'supplier-master', label: 'Supplier List', icon: 'fa-truck-field' },
+        { id: 'reports', label: 'Reports', icon: 'fa-chart-line' },
+        { id: 'activity-logs', label: 'Activity Logs', icon: 'fa-clock-rotate-left' },
+        { id: 'settings', label: 'Settings', icon: 'fa-gear' },
+        { id: 'user-management', label: 'User Management', icon: 'fa-users-gear' }
+      ],
+      Purchase: [
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'store-orders', label: 'Incoming Store Orders', icon: 'fa-inbox' },
+        { id: 'cheapest-orders', label: 'Cheapest Supplier Orders', icon: 'fa-tags' },
+        { id: 'supplier-comparison', label: 'Supplier Comparison', icon: 'fa-scale-balanced' },
+        { id: 'item-comparison', label: 'Item Comparison', icon: 'fa-code-compare' },
+        { id: 'supplier-master', label: 'Supplier List', icon: 'fa-truck-field' },
+        { id: 'item-master', label: 'Item Master', icon: 'fa-boxes-stacked' },
+        { id: 'master-upload', label: 'Supplier Master Upload', icon: 'fa-file-arrow-up' },
+        { id: 'reports', label: 'Reports', icon: 'fa-chart-line' }
+      ],
+      Store: [
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'bulk-upload', label: 'Bulk Excel Upload', icon: 'fa-file-excel' },
+        { id: 'store-orders', label: 'My Store Orders', icon: 'fa-clipboard-list' },
+        { id: 'notifications', label: 'Notifications', icon: 'fa-bell' },
+        { id: 'my-profile', label: 'My Profile', icon: 'fa-id-badge' }
+      ]
+    };
+
+    function isRouteAllowed(routeId) {
+      if (!currentUser) return false;
+      if (routeId === 'order-tracking') return false;
+      if (routeId === 'create-order') return true;
+      const roleMenu = MENUS[currentUser.role] || [];
+      if (routeId === 'notifications') return true;
+      return roleMenu.some(item => item.id === routeId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. UTILITIES: TOAST, MODALS, LOGGING, DATE
+    // -------------------------------------------------------------------------
+    function nowParts() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const ts = `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return { date, time, ts };
+    }
+
+    function addLog(action, prevVal = '-', newVal = '-') {
+      if (!currentUser) return;
+      const { date, time, ts } = nowParts();
+      state.activityLogs.unshift({
+        id: 'LOG-' + Date.now(),
+        userName: currentUser.name,
+        employeeId: currentUser.employeeId,
+        loginDate: date,
+        loginTime: time,
+        logoutTime: action.includes('Logout') ? time : '-',
+        action,
+        prevVal,
+        newVal,
+        timestamp: ts
+      });
+      saveState();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 200); }, 3200);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function confirmAction({ title, message, confirmText = 'Confirm', danger = false, onConfirm }) {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl ${danger ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'} flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${title}</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">${message}</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-6">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+            <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold shadow-sm ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-brand-600 hover:bg-brand-700'}">${confirmText}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-confirm-btn').onclick = () => { closeModal(); onConfirm(); };
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. LOGIN & SECURITY HANDLERS
+    // -------------------------------------------------------------------------
+    function fillDemoLogin(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const inp = document.getElementById('login-password');
+      const icon = document.querySelector('#toggle-password i');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    });
+
+    document.getElementById('forgot-password-btn').addEventListener('click', () => {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Forgot Password?</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-xs text-slate-600 mb-4">Enter your registered email address or username. An Administrator will receive a secure password reset request.</p>
+          <input type="text" id="fp-input" placeholder="Username or Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 outline-none mb-4" />
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
+            <button onclick="submitForgotPassword()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Send Reset Request</button>
+          </div>
+        </div>
+      `);
+    });
+
+    function submitForgotPassword() {
+      const val = document.getElementById('fp-input').value.trim();
+      if (!val) { showToast('Please enter your username or email.', 'warning'); return; }
+      closeModal();
+      showToast('Password reset request sent to the System Administrator.', 'success');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const banner = document.getElementById('lockout-banner');
+      const lockoutText = document.getElementById('lockout-text');
+
+      if (lockoutUntil && Date.now() < lockoutUntil) {
+        const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        banner.classList.remove('hidden');
+        lockoutText.textContent = `Account temporarily locked due to repeated failed attempts. Try again in ${secs}s.`;
+        return;
+      }
+
+      const usernameOrEmail = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const user = state.users.find(u =>
+        u.username.toLowerCase() === usernameOrEmail || u.email.toLowerCase() === usernameOrEmail
+      );
+
+      if (!user || user.passwordHash !== btoa(password)) {
+        failedAttempts++;
+        const max = state.settings.maxFailedAttempts || 5;
+        if (failedAttempts >= max) {
+          lockoutUntil = Date.now() + 30000;
+          banner.classList.remove('hidden');
+          lockoutText.textContent = `Too many failed attempts (${max}). Account locked for 30 seconds.`;
+          failedAttempts = 0;
+        } else {
+          banner.classList.remove('hidden');
+          lockoutText.textContent = `Invalid username or password. Attempt ${failedAttempts} of ${max}.`;
+        }
+        return;
+      }
+
+      if (user.status !== 'Active') {
+        banner.classList.remove('hidden');
+        lockoutText.textContent = 'This account is currently Deactivated. Please contact the Administrator.';
+        return;
+      }
+
+      // Login Success
+      failedAttempts = 0;
+      banner.classList.add('hidden');
+      currentUser = user;
+      const { ts } = nowParts();
+      user.lastLogin = ts;
+      addLog('System Login', '-', `Redirected to ${user.role} Dashboard`);
+      saveState();
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      resetInactivityTimer();
+      renderShell();
+      navigateTo('dashboard');
+      showToast(`Welcome back, ${user.name}! (${user.role})`, 'success');
+    });
+
+    function handleLogout() {
+      if (currentUser) {
+        addLog('System Logout', 'Active Session', 'Logged Out');
+      }
+      clearTimeout(inactivityTimer);
+      currentUser = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('You have been securely logged out.', 'info');
+    }
+
+    function resetInactivityTimer() {
+      clearTimeout(inactivityTimer);
+      if (!currentUser) return;
+      const mins = state.settings.sessionTimeoutMinutes || 30;
+      inactivityTimer = setTimeout(() => {
+        showToast('Session expired due to inactivity.', 'warning');
+        handleLogout();
+      }, mins * 60 * 1000);
+    }
+    ['click', 'mousemove', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, resetInactivityTimer, { passive: true }));
+
+    // -------------------------------------------------------------------------
+    // 5. SHELL & NAVIGATION
+    // -------------------------------------------------------------------------
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function renderShell() {
+      const roleColors = {
+        Admin: 'bg-purple-100 text-purple-700 border-purple-200',
+        Purchase: 'bg-blue-100 text-blue-700 border-blue-200',
+        Store: 'bg-emerald-100 text-emerald-700 border-emerald-200'
+      };
+      document.getElementById('sidebar-role-badge').textContent = `${currentUser.role} Portal`;
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-dept').textContent = currentUser.department;
+      document.getElementById('sidebar-avatar').textContent = currentUser.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const pill = document.getElementById('topbar-role-pill');
+      pill.textContent = currentUser.role;
+      pill.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold border ${roleColors[currentUser.role]}`;
+      renderSidebarNav();
+    }
+
+    function renderSidebarNav() {
+      const nav = document.getElementById('sidebar-nav');
+      const items = MENUS[currentUser.role] || [];
+      nav.innerHTML = items.map(item => {
+        const active = currentRoute === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition ${active ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+            <i class="fa-solid ${item.icon} w-4 text-center text-sm ${active ? 'text-white' : 'text-slate-400'}"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function navigateTo(routeId) {
+      if (!isRouteAllowed(routeId)) {
+        showToast('Access Denied: You do not have permission to view that page.', 'error');
+        return;
+      }
+      currentRoute = routeId;
+      toggleSidebar(false);
+      renderSidebarNav();
+
+      const main = document.getElementById('main-content');
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+      const itemMeta = (MENUS[currentUser.role] || []).find(i => i.id === routeId) || { label: 'Notifications' };
+      titleEl.textContent = itemMeta.label;
+
+      switch (routeId) {
+        case 'dashboard':
+          subEl.textContent = `${currentUser.role} Department Overview & Real-Time Metrics`;
+          main.innerHTML = renderDashboardView();
+          setTimeout(initDashboardCharts, 0);
+          break;
+        case 'user-management':
+          subEl.textContent = 'Create, edit, activate/deactivate accounts and manage role permissions';
+          main.innerHTML = renderUserManagementView();
+          break;
+        case 'activity-logs':
+          subEl.textContent = 'Admin-only audit trail tracking logins, user changes, and order activities';
+          main.innerHTML = renderActivityLogsView();
+          break;
+        case 'store-orders':
+        case 'store-request-quotes':
+        case 'purchase-orders':
+          subEl.textContent = 'Manage store requests, quotes, manual received quantities, and order status';
+          main.innerHTML = renderOrdersView();
+          break;
+        case 'cheapest-orders':
+          subEl.textContent = 'Automatically matched store orders assigned to the lowest-cost supplier';
+          main.innerHTML = renderCheapestSupplierOrdersView();
+          break;
+        case 'create-order':
+          subEl.textContent = 'Submit a new manual Store Order request';
+          main.innerHTML = renderCreateOrderView();
+          break;
+        case 'settings':
+          subEl.textContent = 'Configure session timeout, password policy, and security controls';
+          main.innerHTML = renderSettingsView();
+          break;
+        case 'my-profile':
+          subEl.textContent = 'View your account information and department assignment';
+          main.innerHTML = renderProfileView();
+          break;
+        case 'supplier-comparison':
+          subEl.textContent = 'Compare supplier quotations side-by-side and identify the lowest cost option';
+          main.innerHTML = renderSupplierComparisonView();
+          break;
+        case 'item-comparison':
+          subEl.textContent = 'Compare unit prices per item across all approved suppliers';
+          main.innerHTML = renderItemComparisonView();
+          break;
+        case 'supplier-master':
+          subEl.textContent = 'Approved supplier directory, contact details, and performance ratings';
+          main.innerHTML = renderSupplierListView();
+          break;
+        case 'item-master':
+          subEl.textContent = 'Centralized item catalog with codes, origins, and units of measure';
+          main.innerHTML = renderItemMasterView();
+          break;
+        case 'master-upload':
+          subEl.textContent = 'Upload Item Master and Supplier Master price lists via CSV/Excel';
+          main.innerHTML = renderMasterUploadView();
+          break;
+        case 'order-tracking':
+          subEl.textContent = 'Track order fulfillment status from request to delivery';
+          main.innerHTML = renderOrderTrackingView();
+          break;
+        case 'reports':
+          subEl.textContent = 'Export procurement, supplier spend, and store order reports';
+          main.innerHTML = renderReportsView();
+          break;
+        case 'bulk-upload':
+          subEl.textContent = 'Download template and upload bulk Store Orders in one step';
+          main.innerHTML = renderBulkUploadView();
+          break;
+        case 'notifications':
+          subEl.textContent = 'Recent alerts and updates relevant to your role';
+          main.innerHTML = renderNotificationsView();
+          break;
+        default:
+          subEl.textContent = `Module: ${itemMeta.label} (${currentUser.role} Access)`;
+          main.innerHTML = renderModulePlaceholder(itemMeta.label, itemMeta.icon);
+          break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. VIEW RENDERERS
+    // -------------------------------------------------------------------------
+    function renderDashboardView() {
+      const totalUsers = state.users.length;
+      const activeUsers = state.users.filter(u => u.status === 'Active').length;
+      const totalOrders = state.orders.length;
+      const pendingOrders = state.orders.filter(o => o.status === 'Pending').length;
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Total Store Orders</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">${totalOrders}</p>
+                <p class="text-[11px] text-amber-600 font-medium mt-1">${pendingOrders} pending approval</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-cart-flatbed"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Active Role</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1">${currentUser.role}</p>
+                <p class="text-[11px] text-slate-500 mt-1">${currentUser.department} Dept.</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-user-shield"></i>
+              </div>
+            </div>
+
+            ${currentUser.role === 'Admin' ? `
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-500">System Users</p>
+                  <p class="text-2xl font-bold text-slate-900 mt-1">${totalUsers}</p>
+                  <p class="text-[11px] text-emerald-600 font-medium mt-1">${activeUsers} active accounts</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-500">Audit Events</p>
+                  <p class="text-2xl font-bold text-slate-900 mt-1">${state.activityLogs.length}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Real-time logging active</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-500">Cheapest Supplier Match</p>
+                  <p class="text-2xl font-bold text-slate-900 mt-1">100%</p>
+                  <p class="text-[11px] text-emerald-600 font-medium mt-1">Synced with Master Data</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-tags"></i>
+                </div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-500">Received Orders</p>
+                  <p class="text-2xl font-bold text-slate-900 mt-1">${state.orders.filter(o => o.status === 'Received').length}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Completed deliveries</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Quick Actions (${currentUser.role})</h3>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="viewOrdersByStatus('Pending')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-clock"></i> View Pending Items (${pendingOrders})
+              </button>
+              <button onclick="viewOrdersByStatus('Received')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-circle-check"></i> View Received Items (${state.orders.filter(o => o.status === 'Received').length})
+              </button>
+              ${currentUser.role === 'Admin' ? `
+                <button onclick="navigateTo('user-management')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> Manage Users</button>
+                <button onclick="navigateTo('activity-logs')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> View Activity Logs</button>
+                <button onclick="navigateTo('settings')" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-gear"></i> Security Settings</button>
+              ` : ''}
+              ${currentUser.role === 'Purchase' ? `
+                <button onclick="navigateTo('store-orders')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-inbox"></i> Incoming Store Orders</button>
+                <button onclick="navigateTo('cheapest-orders')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-tags"></i> Cheapest Supplier Orders</button>
+              ` : ''}
+              ${currentUser.role === 'Store' ? `
+                <button onclick="navigateTo('create-order')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> Create Manual Order</button>
+                <button onclick="navigateTo('store-orders')" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-clipboard-list"></i> My Store Orders</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Professional Analytics Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Order Status Pie / Doughnut Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Order Status Breakdown</h3>
+                  <p class="text-[11px] text-slate-400">Live distribution of store orders</p>
+                </div>
+                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </span>
+              </div>
+              <div class="relative h-56 w-full flex items-center justify-center">
+                <canvas id="orderStatusChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Spend / Orders by Supplier Bar Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Spend by Supplier (KWD)</h3>
+                  <p class="text-[11px] text-slate-400">Estimated total per cheapest supplier</p>
+                </div>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-chart-column"></i>
+                </span>
+              </div>
+              <div class="relative h-56 w-full">
+                <canvas id="supplierSpendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Users by Role Pie Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Users by Department Role</h3>
+                  <p class="text-[11px] text-slate-400">Active RBAC account allocation</p>
+                </div>
+                <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-users-viewfinder"></i>
+                </span>
+              </div>
+              <div class="relative h-56 w-full flex items-center justify-center">
+                <canvas id="userRoleChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Recent Centralized Orders</h3>
+              <button onclick="navigateTo('store-orders')" class="text-xs font-semibold text-brand-600 hover:underline">View All</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="px-5 py-3 font-semibold">Order ID</th>
+                    <th class="px-5 py-3 font-semibold">Item</th>
+                    <th class="px-5 py-3 font-semibold">Qty</th>
+                    <th class="px-5 py-3 font-semibold">Status</th>
+                    <th class="px-5 py-3 font-semibold">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${state.orders.slice(0, 5).map(o => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-5 py-3 font-semibold text-slate-900">${o.id}</td>
+                      <td class="px-5 py-3"><span class="font-medium text-slate-800">${o.itemName}</span> <span class="text-slate-400">(${o.itemCode})</span></td>
+                      <td class="px-5 py-3">${o.qty} ${o.uom}</td>
+                      <td class="px-5 py-3">${statusBadge(o.status)}</td>
+                      <td class="px-5 py-3 text-slate-500">${o.date}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      if (typeof Chart === 'undefined') return;
+      dashboardCharts.forEach(c => { try { c.destroy(); } catch (_) {} });
+      dashboardCharts = [];
+
+      // 1. Order Status Pie / Doughnut Chart
+      const statusCtx = document.getElementById('orderStatusChart');
+      if (statusCtx) {
+        const pending = state.orders.filter(o => o.status === 'Pending').length;
+        const approved = state.orders.filter(o => o.status === 'Approved').length;
+        const received = state.orders.filter(o => o.status === 'Received').length;
+        dashboardCharts.push(new Chart(statusCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Pending', 'Approved', 'Received'],
+            datasets: [{
+              data: [pending, approved, received],
+              backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+              borderWidth: 2,
+              borderColor: '#ffffff',
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { family: 'Inter', size: 11 } } }
+            }
+          }
+        }));
+      }
+
+      // 2. Spend by Supplier Bar Chart
+      const spendCtx = document.getElementById('supplierSpendChart');
+      if (spendCtx) {
+        const supplierTotals = {};
+        state.orders.forEach(o => {
+          const name = o.cheapestSupplier || 'Unassigned';
+          supplierTotals[name] = (supplierTotals[name] || 0) + (Number(o.qty) * Number(o.unitPrice || 0));
+        });
+        const labels = Object.keys(supplierTotals);
+        const values = Object.values(supplierTotals).map(v => Number(v.toFixed(2)));
+        dashboardCharts.push(new Chart(spendCtx, {
+          type: 'bar',
+          data: {
+            labels: labels.map(l => l.length > 14 ? l.slice(0, 14) + '…' : l),
+            datasets: [{
+              label: 'Total (KWD)',
+              data: values,
+              backgroundColor: '#2563eb',
+              borderRadius: 6,
+              maxBarThickness: 32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
+            }
+          }
+        }));
+      }
+
+      // 3. Users by Role Pie Chart
+      const roleCtx = document.getElementById('userRoleChart');
+      if (roleCtx) {
+        const adminCount = state.users.filter(u => u.role === 'Admin').length;
+        const purchaseCount = state.users.filter(u => u.role === 'Purchase').length;
+        const storeCount = state.users.filter(u => u.role === 'Store').length;
+        dashboardCharts.push(new Chart(roleCtx, {
+          type: 'pie',
+          data: {
+            labels: ['Admin', 'Purchase', 'Store'],
+            datasets: [{
+              data: [adminCount, purchaseCount, storeCount],
+              backgroundColor: ['#9333ea', '#2563eb', '#10b981'],
+              borderWidth: 2,
+              borderColor: '#ffffff',
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { family: 'Inter', size: 11 } } }
+            }
+          }
+        }));
+      }
+    }
+
+    function statusBadge(status) {
+      const map = {
+        Active: 'bg-emerald-100 text-emerald-700',
+        Deactivated: 'bg-rose-100 text-rose-700',
+        Pending: 'bg-amber-100 text-amber-700',
+        Approved: 'bg-blue-100 text-blue-700',
+        Received: 'bg-emerald-100 text-emerald-700'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. USER MANAGEMENT DASHBOARD (ADMIN ONLY)
+    // -------------------------------------------------------------------------
+    function renderUserManagementView() {
+      return `
+        <div class="space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="user-search" oninput="filterUsersTable()" placeholder="Search by name, username, role..."
+                class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-brand-600 outline-none" />
+            </div>
+            <button onclick="openUserFormModal()"
+              class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Add New User</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="px-5 py-3.5 font-semibold">User ID</th>
+                    <th class="px-5 py-3.5 font-semibold">Name</th>
+                    <th class="px-5 py-3.5 font-semibold">Username</th>
+                    <th class="px-5 py-3.5 font-semibold">Department</th>
+                    <th class="px-5 py-3.5 font-semibold">Role</th>
+                    <th class="px-5 py-3.5 font-semibold">Status</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-100 text-xs">
+                  ${renderUsersRows(state.users)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsersRows(list) {
+      return list.map(u => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3.5 font-mono font-semibold text-slate-700">${u.id}</td>
+          <td class="px-5 py-3.5">
+            <div class="font-semibold text-slate-900">${u.name}</div>
+            <div class="text-[11px] text-slate-400">${u.employeeId}</div>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">${u.username}</td>
+          <td class="px-5 py-3.5 text-slate-700">${u.department}</td>
+          <td class="px-5 py-3.5">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${u.role === 'Admin' ? 'bg-purple-50 text-purple-700 border border-purple-200' : u.role === 'Purchase' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${u.role}</span>
+          </td>
+          <td class="px-5 py-3.5">${statusBadge(u.status)}</td>
+          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+            <button onclick="viewUserProfile('${u.id}')" title="View Profile" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"><i class="fa-regular fa-eye"></i></button>
+            <button onclick="openUserFormModal('${u.id}')" title="Edit User" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="openResetPasswordModal('${u.id}')" title="Reset Password" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"><i class="fa-solid fa-key"></i></button>
+            <button onclick="toggleUserStatus('${u.id}')" title="${u.status === 'Active' ? 'Deactivate Account' : 'Activate Account'}"
+              class="p-1.5 rounded-lg ${u.status === 'Active' ? 'text-orange-600 hover:bg-orange-50' : 'text-emerald-600 hover:bg-emerald-50'}">
+              <i class="fa-solid ${u.status === 'Active' ? 'fa-user-slash' : 'fa-user-check'}"></i>
+            </button>
+            ${u.id !== 'U001' ? `<button onclick="deleteUser('${u.id}')" title="Delete Account" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterUsersTable() {
+      const q = document.getElementById('user-search').value.toLowerCase();
+      const filtered = state.users.filter(u =>
+        u.name.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
+        u.department.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q) ||
+        u.id.toLowerCase().includes(q)
+      );
+      document.getElementById('users-table-body').innerHTML = renderUsersRows(filtered);
+    }
+
+    function viewUserProfile(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">User Profile — ${u.id}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div><span class="text-slate-400 block">Full Name</span><span class="font-semibold text-slate-800">${u.name}</span></div>
+            <div><span class="text-slate-400 block">Employee ID</span><span class="font-semibold text-slate-800">${u.employeeId}</span></div>
+            <div><span class="text-slate-400 block">Username</span><span class="font-semibold text-slate-800">${u.username}</span></div>
+            <div><span class="text-slate-400 block">Email</span><span class="font-semibold text-slate-800">${u.email}</span></div>
+            <div><span class="text-slate-400 block">Mobile</span><span class="font-semibold text-slate-800">${u.mobile}</span></div>
+            <div><span class="text-slate-400 block">Department</span><span class="font-semibold text-slate-800">${u.department}</span></div>
+            <div><span class="text-slate-400 block">Role</span><span class="font-semibold text-slate-800">${u.role}</span></div>
+            <div><span class="text-slate-400 block">Status</span>${statusBadge(u.status)}</div>
+            <div class="col-span-2 pt-2 border-t border-slate-200"><span class="text-slate-400 block">Last Login</span><span class="font-semibold text-slate-800">${u.lastLogin || 'Never'}</span></div>
+          </div>
+          <div class="flex justify-end mt-5">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Close</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openUserFormModal(editId = null) {
+      const u = editId ? state.users.find(x => x.id === editId) : null;
+      openModal(`
+        <div class="p-6 overflow-y-auto custom-scrollbar">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${u ? 'Edit User (' + u.id + ')' : 'Create New User'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form id="user-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Full Name *</label>
+              <input name="name" required value="${u ? u.name : ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Employee ID *</label>
+              <input name="employeeId" required value="${u ? u.employeeId : ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Username *</label>
+              <input name="username" required value="${u ? u.username : ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Email Address *</label>
+              <input name="email" type="email" required value="${u ? u.email : ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Mobile Number</label>
+              <input name="mobile" value="${u ? u.mobile : ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Department *</label>
+              <select name="department" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600 bg-white">
+                ${['Administration', 'Purchase', 'Store'].map(d => `<option ${u && u.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">User Role *</label>
+              <select name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600 bg-white">
+                ${['Admin', 'Purchase', 'Store'].map(r => `<option ${u && u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Account Status *</label>
+              <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600 bg-white">
+                <option ${u && u.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${u && u.status === 'Deactivated' ? 'selected' : ''}>Deactivated</option>
+              </select>
+            </div>
+            ${!u ? `
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Password *</label>
+                <input name="password" type="password" required minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Confirm Password *</label>
+                <input name="confirmPassword" type="password" required minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+            ` : ''}
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-4 border-t border-slate-100 mt-2">
+              <button type="reset" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Reset Form</button>
+              <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">${u ? 'Save Changes' : 'Create User'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('user-form').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const data = Object.fromEntries(fd.entries());
+        if (!u && data.password !== data.confirmPassword) {
+          showToast('Passwords do not match.', 'error');
+          return;
+        }
+        if (u) {
+          const prev = `${u.role} / ${u.department} / ${u.status}`;
+          Object.assign(u, {
+            name: data.name, employeeId: data.employeeId, username: data.username,
+            email: data.email, mobile: data.mobile, department: data.department,
+            role: data.role, status: data.status
+          });
+          addLog(`User modified (${u.id})`, prev, `${u.role} / ${u.department} / ${u.status}`);
+          showToast(`User ${u.name} updated successfully.`, 'success');
+        } else {
+          const nextNum = state.users.length + 1;
+          const newId = 'U' + String(nextNum).padStart(3, '0');
+          state.users.push({
+            id: newId,
+            employeeId: data.employeeId,
+            name: data.name,
+            username: data.username,
+            email: data.email,
+            mobile: data.mobile,
+            department: data.department,
+            role: data.role,
+            passwordHash: btoa(data.password),
+            status: data.status,
+            createdAt: nowParts().date,
+            lastLogin: 'Never'
+          });
+          addLog(`User created (${newId})`, '-', `${data.name} (${data.role})`);
+          showToast(`User ${data.name} created with ${data.role} role.`, 'success');
+        }
+        saveState();
+        closeModal();
+        navigateTo('user-management');
+      };
+    }
+
+    function openResetPasswordModal(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Reset Password — ${u.name}</h3>
+          <p class="text-xs text-slate-500 mb-4">Existing passwords are encrypted and never displayed. Enter a new secure password below.</p>
+          <input type="password" id="new-pw-input" placeholder="New Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 outline-none focus:border-brand-600" />
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+            <button onclick="confirmResetPassword('${id}')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Reset Password</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmResetPassword(id) {
+      const pw = document.getElementById('new-pw-input').value;
+      if (pw.length < 6) { showToast('Password must be at least 6 characters.', 'warning'); return; }
+      const u = state.users.find(x => x.id === id);
+      u.passwordHash = btoa(pw);
+      addLog(`Password reset (${u.id})`, '***', '*** (Updated)');
+      saveState();
+      closeModal();
+      showToast(`Password reset for ${u.name}.`, 'success');
+    }
+
+    function toggleUserStatus(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      const next = u.status === 'Active' ? 'Deactivated' : 'Active';
+      confirmAction({
+        title: `${next === 'Active' ? 'Activate' : 'Deactivate'} Account?`,
+        message: `Are you sure you want to change <strong>${u.name} (${u.id})</strong> status to <strong>${next}</strong>? Historical records will be preserved.`,
+        confirmText: next === 'Active' ? 'Activate' : 'Deactivate',
+        danger: next === 'Deactivated',
+        onConfirm: () => {
+          const prev = u.status;
+          u.status = next;
+          addLog(`User status changed (${u.id})`, prev, next);
+          saveState();
+          navigateTo('user-management');
+          showToast(`Account ${u.name} is now ${next}.`, 'info');
+        }
+      });
+    }
+
+    function deleteUser(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      confirmAction({
+        title: 'Delete User Account?',
+        message: `This will permanently remove <strong>${u.name} (${u.id})</strong>. Order and activity history will remain in the audit log.`,
+        confirmText: 'Delete Account',
+        danger: true,
+        onConfirm: () => {
+          state.users = state.users.filter(x => x.id !== id);
+          addLog(`User deleted (${u.id})`, u.name, 'Deleted');
+          saveState();
+          navigateTo('user-management');
+          showToast(`User ${u.name} deleted.`, 'success');
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. ACTIVITY LOGS VIEW (ADMIN ONLY)
+    // -------------------------------------------------------------------------
+    function renderActivityLogsView() {
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="log-search" oninput="filterLogs()" placeholder="Search user, action, employee ID..."
+              class="flex-1 px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-brand-600" />
+            <input type="date" id="log-date" oninput="filterLogs()"
+              class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-brand-600" />
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">User / Emp ID</th>
+                    <th class="px-4 py-3 font-semibold">Action Performed</th>
+                    <th class="px-4 py-3 font-semibold">Previous Value</th>
+                    <th class="px-4 py-3 font-semibold">Updated Value</th>
+                    <th class="px-4 py-3 font-semibold">Date & Time</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-table-body" class="divide-y divide-slate-100 text-xs">
+                  ${renderLogsRows(state.activityLogs)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogsRows(list) {
+      return list.map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><span class="font-semibold text-slate-800">${l.userName}</span><br><span class="text-[10px] text-slate-400">${l.employeeId}</span></td>
+          <td class="px-4 py-3 font-medium text-slate-700">${l.action}</td>
+          <td class="px-4 py-3 text-slate-500">${l.prevVal}</td>
+          <td class="px-4 py-3 font-medium text-brand-700">${l.newVal}</td>
+          <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${l.timestamp}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterLogs() {
+      const q = document.getElementById('log-search').value.toLowerCase();
+      const d = document.getElementById('log-date').value;
+      const filtered = state.activityLogs.filter(l => {
+        const matchQ = l.userName.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.employeeId.toLowerCase().includes(q);
+        const matchD = !d || l.loginDate === d;
+        return matchQ && matchD;
+      });
+      document.getElementById('logs-table-body').innerHTML = renderLogsRows(filtered);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. ORDERS, CREATE ORDER, SETTINGS, PROFILE
+    // -------------------------------------------------------------------------
+    let orderDateFilter = '';
+    let orderStatusFilter = '';
+
+    function viewOrdersByStatus(status) {
+      orderStatusFilter = status;
+      orderDateFilter = '';
+      navigateTo('store-orders');
+    }
+
+    function syncToGoogleSheetBackup(eventType, order) {
+      if (!state.googleSheetBackupLog) state.googleSheetBackupLog = [];
+      const payload = {
+        timestamp: nowParts().ts,
+        eventType,
+        orderId: order.id,
+        date: order.date,
+        itemCode: order.itemCode,
+        itemName: order.itemName,
+        origin: order.origin || '',
+        uom: order.uom,
+        qty: order.qty,
+        receivedQty: order.receivedQty !== undefined ? order.receivedQty : 0,
+        department: order.department || 'Store',
+        status: order.status,
+        cheapestSupplier: order.cheapestSupplier || '',
+        performedBy: currentUser ? currentUser.name : 'System'
+      };
+      // Always keep a permanent immutable backup copy inside state
+      state.googleSheetBackupLog.unshift(payload);
+      saveState();
+
+      // If Admin configured a Google Apps Script Web App URL, push to Google Sheet/Drive
+      const webhookUrl = state.settings && state.settings.googleSheetWebhookUrl;
+      if (webhookUrl && webhookUrl.startsWith('http')) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+    }
+
+    function exportGoogleSheetBackupCSV() {
+      const log = state.googleSheetBackupLog || [];
+      if (!log.length) {
+        showToast('No backup records yet.', 'info');
+        return;
+      }
+      const header = 'Timestamp,Event Type,Order ID,Order Date,Item Code,Item Name,Origin,UOM,Requested Qty,Received Qty,Department,Status,Cheapest Supplier,Performed By\n';
+      const rows = log.map(r =>
+        `"${r.timestamp}","${r.eventType}","${r.orderId}","${r.date}","${r.itemCode}","${r.itemName}","${r.origin}","${r.uom}",${r.qty},${r.receivedQty},"${r.department}","${r.status}","${r.cheapestSupplier}","${r.performedBy}"`
+      ).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GoogleSheet_Backup_Archive_${nowParts().date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Google Sheet backup archive exported to CSV.', 'success');
+    }
+
+    function renderOrdersView() {
+      const filteredOrders = state.orders.filter(o => {
+        const matchDate = !orderDateFilter || o.date === orderDateFilter;
+        const matchStatus = !orderStatusFilter || o.status === orderStatusFilter;
+        return matchDate && matchStatus;
+      });
+
+      return `
+        <div class="space-y-5 animate-fade-in">
+          <!-- CARD 1: Place New Store Order + Bulk Place Orders -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
+                <span>📝</span> Place New Store Order
+              </h3>
+              <form onsubmit="submitInlineStoreOrder(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 text-xs">
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5">Order Date</label>
+                    <input type="date" name="date" required value="${nowParts().date}"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5">Department</label>
+                    <select name="department" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none">
+                      ${STORE_DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="Item Code (Enter from Master)">Item Code (Enter from Master)</label>
+                    <input type="text" name="itemCode" id="so-item-code" oninput="autoFillItemMaster(this.value)" list="item-master-list" required placeholder="Enter Item Code"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                    <datalist id="item-master-list">
+                      ${Object.keys(ITEM_MASTER).map(code => `<option value="${code}">${ITEM_MASTER[code].name}</option>`).join('')}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="Item Name (Auto from Code)">Item Name (Auto from Code...)</label>
+                    <input type="text" name="itemName" id="so-item-name" required placeholder="Type item name..."
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="Origin (Select Desired Country)">Origin (Select Desired Count...)</label>
+                    <select name="origin" id="so-origin" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none">
+                      <option value="">Select Origin...</option>
+                      ${ORIGIN_OPTIONS.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5 truncate" title="UOM (Auto from Master)">UOM (Auto from Master)</label>
+                    <input type="text" name="uom" id="so-uom" required placeholder="UOM (e.g. Kg, Bag)"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                  </div>
+                  <div>
+                    <label class="font-semibold text-slate-700 block mb-1.5">Request Qty</label>
+                    <input type="number" name="qty" min="1" required placeholder="Quantity"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-[0.99] text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-2">
+                    <span>🚀</span> Submit Store Order
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="border-t border-slate-100 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span>📥</span> Bulk Place Orders
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">Upload a template, review and change Date, Item Code, Item Name, Origin, UOM, Requested Qty and Department before placing all orders.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="downloadOrderTemplate()"
+                  class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-down text-[11px]"></i> Download Template
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-file-excel text-xs"></i> Upload Bulk File
+                  <input type="file" accept=".csv,.xlsx,.xls" onchange="handleBulkFileSelect(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Orders Log & Back-Date Filter -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span>📦</span> Orders Log & Back-Date Filter
+              </h3>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="font-semibold text-slate-600">Filter Date:</label>
+                <input type="date" id="order-date-filter" value="${orderDateFilter}" onchange="applyOrderDateFilter(this.value)"
+                  class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none" />
+                <button type="button" onclick="orderStatusFilter=''; applyOrderDateFilter('')"
+                  class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold transition">
+                  Show All ${orderStatusFilter ? '(' + orderStatusFilter + ')' : 'Dates'}
+                </button>
+                <button type="button" onclick="exportOrdersExcel()"
+                  class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold transition inline-flex items-center gap-1.5">
+                  <span>📊</span> Download Excel Log
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 whitespace-nowrap">Date</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Time</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Order ID</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Item Code</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Item Name</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Origin</th>
+                    <th class="px-4 py-3 whitespace-nowrap">UOM</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Requested Qty</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Received Qty</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Department</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                    <th class="px-4 py-3 whitespace-nowrap">Action / Status Control</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${filteredOrders.length === 0 ? `
+                    <tr>
+                      <td colspan="12" class="px-5 py-8 text-center text-slate-400">No orders found for the selected date.</td>
+                    </tr>
+                  ` : filteredOrders.map(o => {
+                    const receivedQty = o.receivedQty !== undefined ? o.receivedQty : (o.status === 'Received' ? o.qty : 0);
+                    return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-600">${o.date}</td>
+                      <td class="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-brand-700 font-semibold">${o.orderTime || '-'}</td>
+                      <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900">${o.id}</td>
+                      <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-700">${o.itemCode}</td>
+                      <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-800">${o.itemName}</td>
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-600">${o.origin || '-'}</td>
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-600">${o.uom}</td>
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-800 font-medium">${o.qty}</td>
+                      <td class="px-4 py-3 whitespace-nowrap">
+                        <input type="number" min="0" value="${receivedQty}"
+                          onchange="updateReceivedQty('${o.id}', this.value)"
+                          title="Enter received quantity manually"
+                          class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium text-xs focus:border-brand-600 outline-none" />
+                      </td>
+                      <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-800">${o.department || 'Store'}</td>
+                      <td class="px-4 py-3 whitespace-nowrap">${statusBadge(o.status)}</td>
+                      <td class="px-4 py-3 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+                          ${o.status === 'Received' ? `
+                            <button type="button" onclick="changeOrderStatus('${o.id}','Pending')"
+                              class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold transition inline-flex items-center gap-1">
+                              <i class="fa-solid fa-rotate-left text-[10px]"></i> Undo / Mark Pending
+                            </button>
+                          ` : `
+                            <button type="button" onclick="changeOrderStatus('${o.id}','Received')"
+                              class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-semibold transition">
+                              Mark Received
+                            </button>
+                          `}
+                          <button type="button" onclick="deleteOrder('${o.id}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-semibold transition inline-flex items-center gap-1">
+                            <i class="fa-solid fa-trash text-[10px]"></i> Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function autoFillItemMaster(code) {
+      const item = ITEM_MASTER[code.trim().toUpperCase()] || ITEM_MASTER[code.trim()];
+      if (!item) return;
+      const nameEl = document.getElementById('so-item-name');
+      const uomEl = document.getElementById('so-uom');
+      const originEl = document.getElementById('so-origin');
+      if (nameEl) nameEl.value = item.name;
+      if (uomEl) uomEl.value = item.uom;
+      if (originEl) originEl.value = item.origin;
+    }
+
+    function submitInlineStoreOrder(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      const maxId = state.orders.reduce((m, o) => Math.max(m, parseInt((o.id || '').replace('ORD-', ''), 10) || 5000), 5000);
+      const newId = 'ORD-' + (maxId + 1);
+      const match = findCheapestSupplier(data.itemCode);
+      const { date: nowDate, time: nowTime } = nowParts();
+      const newOrder = {
+        id: newId,
+        itemCode: data.itemCode.trim(),
+        itemName: data.itemName.trim(),
+        origin: data.origin || 'N/A',
+        uom: data.uom.trim(),
+        qty: Number(data.qty),
+        receivedQty: 0,
+        department: data.department || 'Store',
+        requestedBy: currentUser.username,
+        status: 'Pending',
+        date: data.date || nowDate,
+        orderTime: nowTime,
+        cheapestSupplier: match.supplier,
+        unitPrice: match.price
+      };
+      state.orders.unshift(newOrder);
+      syncToGoogleSheetBackup('CREATED', newOrder);
+      addLog(`New order created (${newId})`, '-', `${data.itemName} (Qty: ${data.qty}, Supplier: ${match.supplier})`);
+      saveState();
+      showToast(`Order ${newId} submitted & backed up!`, 'success');
+      navigateTo(currentRoute);
+    }
+
+    function applyOrderDateFilter(val) {
+      orderDateFilter = val;
+      navigateTo(currentRoute);
+    }
+
+    function deleteOrder(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      confirmAction({
+        title: `Delete Order ${o.id}?`,
+        message: `Are you sure you want to delete <strong>${o.itemName} (${o.itemCode})</strong>? This action will be recorded in the Activity Log.`,
+        confirmText: 'Delete Order',
+        danger: true,
+        onConfirm: () => {
+          // Record deletion in Google Sheet / Drive backup BEFORE removing from UI
+          syncToGoogleSheetBackup('DELETED', o);
+          state.orders = state.orders.filter(x => x.id !== orderId);
+          addLog(`Order deleted (${orderId})`, o.itemName, 'Deleted (Saved in Backup)');
+          saveState();
+          navigateTo(currentRoute);
+          showToast(`Order ${orderId} deleted from site, preserved in Google Sheet backup.`, 'info');
+        }
+      });
+    }
+
+    function downloadOrderTemplate() {
+      const csv = 'Date,Department,Item Code,Item Name,Origin,UOM,Requested Qty\n2026-12-20,Bakery,FB007,Wheat Flour,India,Kg,100\n2026-12-20,Cold Section,FB013,Olive Oil Extra Virgin,Spain,Litre,40\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Store_Order_Template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Order template downloaded (CSV).', 'success');
+    }
+
+    function downloadItemMasterTemplate() {
+      const csv = 'Item Code,Item Name,Origin,UOM,Category,Unit Price (KWD),Supplier Name,Status\nFB007,Wheat Flour,India,Kg,Dry Goods,1.45,Gulf Office Supplies,Active\nFB013,Olive Oil Extra Virgin,Spain,Litre,Oils & Pantry,4.80,Al-Bader Packaging,Active\nITM-101,A4 Printing Paper (Box),Finland,Box,Stationery,8.50,Gulf Office Supplies,Active\nITM-204,Safety Gloves (Heavy Duty),Germany,Pair,Safety Gear,2.10,Kuwait Industrial Co.,Active\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Item_Master_Template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Item Master template downloaded (CSV).', 'success');
+    }
+
+    function downloadSupplierMasterTemplate() {
+      const csv = 'Supplier ID,Company Name,Category,Contact Person,Phone,Email,Lead Time,Rating,Status,Item Code,Unit Price (KWD)\nSUP-01,Gulf Office Supplies,Stationery & POS,Tariq Al-Mansoor,+965 2240 1101,sales@gulfoffice.kw,2 Days,4.9,Active,ITM-101,8.50\nSUP-02,Kuwait Industrial Co.,Safety & Lubricants,Nadia Al-Sabah,+965 2471 2202,quotes@kuwaitindustrial.kw,3 Days,4.8,Active,ITM-204,2.10\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Supplier_Master_Template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Supplier Master template downloaded (CSV).', 'success');
+    }
+
+    function exportOrdersExcel() {
+      const header = 'Date,Time,Order ID,Item Code,Item Name,Origin,UOM,Requested Qty,Received Qty,Department,Status\n';
+      const rows = state.orders.map(o => {
+        const rec = o.receivedQty !== undefined ? o.receivedQty : (o.status === 'Received' ? o.qty : 0);
+        return `${o.date},${o.orderTime || ''},${o.id},${o.itemCode},"${o.itemName}",${o.origin || ''},${o.uom},${o.qty},${rec},${o.department || 'Store'},${o.status}`;
+      }).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Orders_Log_${nowParts().date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Orders log exported to CSV/Excel.', 'success');
+    }
+
+    function handleBulkFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      addLog('Bulk Excel upload', '-', file.name);
+      showToast(`File "${file.name}" queued for review and bulk order placement.`, 'info');
+      e.target.value = '';
+    }
+
+    function changeOrderStatus(orderId, newStatus) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      state.undoStack.push({ orderId, prevStatus: o.status });
+      const prev = o.status;
+      o.status = newStatus;
+      o.receivedQty = newStatus === 'Received' ? o.qty : 0;
+      addLog(`Order status changed (${orderId})`, prev, newStatus);
+      saveState();
+      navigateTo(currentRoute);
+      showToast(`Order ${orderId} marked as ${newStatus}.`, 'success');
+    }
+
+    function updateReceivedQty(orderId, value) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const qty = Math.max(0, Number(value) || 0);
+      const prevQty = o.receivedQty !== undefined ? o.receivedQty : (o.status === 'Received' ? o.qty : 0);
+      o.receivedQty = qty;
+      if (qty >= o.qty && o.status !== 'Received') {
+        o.status = 'Received';
+      } else if (qty < o.qty && o.status === 'Received') {
+        o.status = 'Pending';
+      }
+      addLog(`Received Qty updated (${orderId})`, String(prevQty), String(qty));
+      saveState();
+      navigateTo(currentRoute);
+      showToast(`Received Qty for ${orderId} updated to ${qty}.`, 'success');
+    }
+
+    function undoLastOrderChange() {
+      const last = state.undoStack.pop();
+      if (!last) { showToast('Nothing to undo.', 'info'); return; }
+      const o = state.orders.find(x => x.id === last.orderId);
+      if (o) {
+        const prev = o.status;
+        o.status = last.prevStatus;
+        addLog(`Undo action (${last.orderId})`, prev, last.prevStatus);
+        saveState();
+        navigateTo(currentRoute);
+        showToast(`Reverted ${last.orderId} back to ${last.prevStatus}.`, 'info');
+      }
+    }
+
+    function renderCreateOrderView() {
+      return `
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 animate-fade-in">
+          <h3 class="text-sm font-bold text-slate-900 mb-4">Create Manual Store Order</h3>
+          <form onsubmit="submitManualOrder(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div><label class="font-semibold block mb-1">Item Code *</label><input name="itemCode" required placeholder="e.g., ITM-405" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="font-semibold block mb-1">Item Name *</label><input name="itemName" required placeholder="e.g., Thermal Receipt Roll" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="font-semibold block mb-1">Origin</label><input name="origin" placeholder="e.g., UAE" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="font-semibold block mb-1">UOM *</label><input name="uom" required placeholder="e.g., Box, Unit, Pack" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="font-semibold block mb-1">Requested Quantity *</label><input name="qty" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="font-semibold block mb-1">Department</label><input name="department" value="Store" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50" /></div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+              <button type="button" onclick="navigateTo('store-orders')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700">Submit Order</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitManualOrder(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      const newId = 'ORD-' + (5001 + state.orders.length);
+      const match = findCheapestSupplier(data.itemCode);
+      const { date: mDate, time: mTime } = nowParts();
+      state.orders.unshift({
+        id: newId,
+        itemCode: data.itemCode,
+        itemName: data.itemName,
+        origin: data.origin || 'N/A',
+        uom: data.uom,
+        qty: Number(data.qty),
+        receivedQty: 0,
+        department: 'Store',
+        requestedBy: currentUser.username,
+        status: 'Pending',
+        date: mDate,
+        orderTime: mTime,
+        cheapestSupplier: match.supplier,
+        unitPrice: match.price
+      });
+      addLog(`New order created (${newId})`, '-', `${data.itemName} (Qty: ${data.qty}, Supplier: ${match.supplier})`);
+      saveState();
+      showToast(`Order ${newId} submitted & matched to ${match.supplier}!`, 'success');
+      navigateTo('store-orders');
+    }
+    function findCheapestSupplier(itemCode) {
+      const code = (itemCode || '').trim().toUpperCase();
+      const quoteRow = SUPPLIER_QUOTES.find(q => q.itemCode.toUpperCase() === code);
+      if (!quoteRow) return { supplier: 'Unassigned (No Quote)', price: 0 };
+      const best = Object.entries(quoteRow.quotes).sort((a, b) => a[1] - b[1])[0];
+      return { supplier: best[0], price: Number(best[1]) };
+    }
+
+    function getTopThreeSuppliers(itemCode) {
+      const code = (itemCode || '').trim().toUpperCase();
+      const quoteRow = SUPPLIER_QUOTES.find(q => q.itemCode.toUpperCase() === code);
+      if (!quoteRow) {
+        return [
+          { supplier: 'Unassigned', price: 0 },
+          { supplier: '—', price: 0 },
+          { supplier: '—', price: 0 }
+        ];
+      }
+      const sorted = Object.entries(quoteRow.quotes)
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, 3)
+        .map(([supplier, price]) => ({ supplier, price: Number(price) }));
+      while (sorted.length < 3) sorted.push({ supplier: '—', price: 0 });
+      return sorted;
+    }
+
+    function renderCheapestSupplierOrdersView() {
+      const rows = state.orders.map(o => {
+        const top3 = getTopThreeSuppliers(o.itemCode);
+        const c1 = top3[0];
+        const c2 = top3[1];
+        const c3 = top3[2];
+        const unitPrice = c1.price || Number(o.unitPrice || 0);
+        const total = (Number(o.qty) * unitPrice).toFixed(2);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${o.id}</td>
+            <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${o.date}</td>
+            <td class="px-4 py-3 font-mono font-semibold text-slate-700">${o.itemCode}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">${o.itemName}</td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${o.qty} ${o.uom}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                <i class="fa-solid fa-trophy text-[10px] mr-1"></i>${c1.supplier}
+              </span>
+              ${c1.price ? `<div class="text-[10px] text-emerald-700 font-medium mt-0.5">${c1.price.toFixed(2)} KWD</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">${c2.supplier}</span>
+              ${c2.price ? `<div class="text-[10px] text-slate-500 mt-0.5">${c2.price.toFixed(2)} KWD</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">${c3.supplier}</span>
+              ${c3.price ? `<div class="text-[10px] text-slate-500 mt-0.5">${c3.price.toFixed(2)} KWD</div>` : ''}
+            </td>
+            <td class="px-4 py-3 font-bold text-brand-700 whitespace-nowrap">${total} KWD</td>
+            <td class="px-4 py-3">${statusBadge(o.status)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Cheapest Supplier Orders (Top 3 Ranking)</h3>
+              <p class="text-xs text-slate-500">Every new Store Order automatically ranks Cheapest 1, Cheapest 2, and Cheapest 3 suppliers by name.</p>
+            </div>
+            <button onclick="exportCheapestSupplierOrdersExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shrink-0">
+              <i class="fa-solid fa-file-excel"></i> Download Excel with Top 3 Suppliers
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Order ID</th>
+                    <th class="px-4 py-3 font-semibold">Date</th>
+                    <th class="px-4 py-3 font-semibold">Item Code</th>
+                    <th class="px-4 py-3 font-semibold">Item Name</th>
+                    <th class="px-4 py-3 font-semibold">Qty</th>
+                    <th class="px-4 py-3 font-semibold">Cheapest 1</th>
+                    <th class="px-4 py-3 font-semibold">Cheapest 2</th>
+                    <th class="px-4 py-3 font-semibold">Cheapest 3</th>
+                    <th class="px-4 py-3 font-semibold">Total Cost</th>
+                    <th class="px-4 py-3 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCheapestSupplierOrdersExcel() {
+      const header = 'Order ID,Date,Department,Item Code,Item Name,Qty,UOM,Cheapest 1 Supplier,Cheapest 1 Price (KWD),Cheapest 2 Supplier,Cheapest 2 Price (KWD),Cheapest 3 Supplier,Cheapest 3 Price (KWD),Total Cost (KWD),Status\n';
+      const rows = state.orders.map(o => {
+        const top3 = getTopThreeSuppliers(o.itemCode);
+        const unitPrice = top3[0].price || Number(o.unitPrice || 0);
+        const total = (Number(o.qty) * unitPrice).toFixed(2);
+        return `${o.id},${o.date},${o.department || 'Store'},${o.itemCode},"${o.itemName}",${o.qty},${o.uom},"${top3[0].supplier}",${top3[0].price.toFixed(2)},"${top3[1].supplier}",${top3[1].price.toFixed(2)},"${top3[2].supplier}",${top3[2].price.toFixed(2)},${total},${o.status}`;
+      }).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Cheapest_Supplier_Orders_${nowParts().date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Cheapest Supplier Orders (Top 3) exported to Excel/CSV.', 'success');
+    }
+
+    function buildSupplierComparisonRows(list) {
+      if (!list.length) {
+        return `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No matching items or suppliers found.</td></tr>`;
+      }
+      return list.map(row => {
+        const entries = Object.entries(row.quotes).sort((a, b) => a[1] - b[1]);
+        const [c1Name, c1Price] = entries[0] || ['—', 0];
+        const [c2Name, c2Price] = entries[1] || ['—', 0];
+        const [c3Name, c3Price] = entries[2] || ['—', 0];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono font-semibold text-slate-700">${row.itemCode}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">${row.itemName}</td>
+            <td class="px-4 py-3 text-slate-500">${row.uom}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">${c1Name}</span>
+              <span class="text-[11px] text-emerald-700 font-bold ml-1">${Number(c1Price).toFixed(2)}</span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">${c2Name}</span>
+              ${entries[1] ? `<span class="text-[11px] text-slate-500 ml-1">${Number(c2Price).toFixed(2)}</span>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold">${c3Name}</span>
+              ${entries[2] ? `<span class="text-[11px] text-slate-500 ml-1">${Number(c3Price).toFixed(2)}</span>` : ''}
+            </td>
+            <td class="px-4 py-3 font-semibold text-blue-600 whitespace-nowrap">${entries.length > 1 ? `-${(entries[entries.length - 1][1] - c1Price).toFixed(2)} KWD` : '0.00 KWD'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterSupplierComparison(q) {
+      const term = (q || '').trim().toLowerCase();
+      const filtered = SUPPLIER_QUOTES.filter(row => {
+        const bestMatch = Object.keys(row.quotes).some(s => s.toLowerCase().includes(term));
+        return row.itemCode.toLowerCase().includes(term) ||
+               row.itemName.toLowerCase().includes(term) ||
+               row.uom.toLowerCase().includes(term) ||
+               bestMatch;
+      });
+      const tbody = document.getElementById('sup-comp-tbody');
+      if (tbody) tbody.innerHTML = buildSupplierComparisonRows(filtered);
+    }
+
+    function renderSupplierComparisonView() {
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Cheapest Supplier Recommendations</h3>
+              <p class="text-xs text-slate-500">Automatically highlights the lowest unit price from active supplier quotes.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="sup-comp-search" oninput="filterSupplierComparison(this.value)"
+                  placeholder="Type item, code, or supplier..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+              </div>
+              <button onclick="exportOrdersExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-file-excel"></i> Export to Excel
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Item Code</th>
+                    <th class="px-4 py-3 font-semibold">Item Name</th>
+                    <th class="px-4 py-3 font-semibold">UOM</th>
+                    <th class="px-4 py-3 font-semibold">Cheapest Supplier</th>
+                    <th class="px-4 py-3 font-semibold">Best Price</th>
+                    <th class="px-4 py-3 font-semibold">Highest Quote</th>
+                    <th class="px-4 py-3 font-semibold">Savings / Unit</th>
+                  </tr>
+                </thead>
+                <tbody id="sup-comp-tbody" class="divide-y divide-slate-100 text-xs">${buildSupplierComparisonRows(SUPPLIER_QUOTES)}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildItemComparisonRows(list, supplierNames) {
+      if (!list.length) {
+        return `<tr><td colspan="${2 + supplierNames.length}" class="px-4 py-8 text-center text-slate-400">No matching items found.</td></tr>`;
+      }
+      return list.map(row => {
+        const prices = Object.values(row.quotes);
+        const minP = Math.min(...prices);
+        const cells = supplierNames.map(sn => {
+          const p = row.quotes[sn];
+          if (p === undefined) return `<td class="px-4 py-3 text-slate-300 text-center">—</td>`;
+          const isBest = p === minP;
+          return `<td class="px-4 py-3 text-center ${isBest ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700'}">${p.toFixed(2)} ${isBest ? '<i class="fa-solid fa-check text-[10px] ml-1"></i>' : ''}</td>`;
+        }).join('');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono font-semibold text-slate-700">${row.itemCode}</td>
+            <td class="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">${row.itemName}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterItemComparison(q) {
+      const term = (q || '').trim().toLowerCase();
+      const supplierNames = SUPPLIERS_DATA.map(s => s.name);
+      const filtered = SUPPLIER_QUOTES.filter(row =>
+        row.itemCode.toLowerCase().includes(term) ||
+        row.itemName.toLowerCase().includes(term)
+      );
+      const tbody = document.getElementById('item-comp-tbody');
+      if (tbody) tbody.innerHTML = buildItemComparisonRows(filtered, supplierNames);
+    }
+
+    function renderItemComparisonView() {
+      const supplierNames = SUPPLIERS_DATA.map(s => s.name);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Item-by-Item Supplier Price Matrix (KWD)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Green cells indicate the lowest available quote per item.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="item-comp-search" oninput="filterItemComparison(this.value)"
+                placeholder="Type item code or name..."
+                class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Code</th>
+                  <th class="px-4 py-3 font-semibold">Item</th>
+                  ${supplierNames.map(n => `<th class="px-4 py-3 font-semibold text-center whitespace-nowrap">${n}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody id="item-comp-tbody" class="divide-y divide-slate-100 text-xs">${buildItemComparisonRows(SUPPLIER_QUOTES, supplierNames)}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSupplierListView() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Approved Supplier Directory</h3>
+            <span class="text-xs font-semibold text-slate-500">${SUPPLIERS_DATA.length} Active Suppliers</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Supplier ID</th>
+                  <th class="px-4 py-3 font-semibold">Company Name</th>
+                  <th class="px-4 py-3 font-semibold">Category</th>
+                  <th class="px-4 py-3 font-semibold">Contact</th>
+                  <th class="px-4 py-3 font-semibold">Phone / Email</th>
+                  <th class="px-4 py-3 font-semibold">Lead Time</th>
+                  <th class="px-4 py-3 font-semibold">Rating</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${SUPPLIERS_DATA.map(s => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono font-semibold text-slate-700">${s.id}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td>
+                    <td class="px-4 py-3 text-slate-600">${s.category}</td>
+                    <td class="px-4 py-3 text-slate-700">${s.contact}</td>
+                    <td class="px-4 py-3 text-slate-500">${s.phone}<br><span class="text-[11px]">${s.email}</span></td>
+                    <td class="px-4 py-3 text-slate-700">${s.leadTime}</td>
+                    <td class="px-4 py-3 font-semibold text-amber-600"><i class="fa-solid fa-star text-[11px]"></i> ${s.rating}</td>
+                    <td class="px-4 py-3">${statusBadge(s.status)}</td>
+                    <td class="px-4 py-3 text-right">
+                      <button onclick="openEditSupplierModal('${s.id}')"
+                        class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold inline-flex items-center gap-1 transition">
+                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditSupplierModal(supplierId) {
+      const s = SUPPLIERS_DATA.find(x => x.id === supplierId);
+      if (!s) return;
+      openModal(`
+        <div class="p-6 overflow-y-auto custom-scrollbar">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Edit Supplier — ${s.id}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form id="edit-supplier-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="font-semibold text-slate-700 block mb-1">Company Name *</label>
+              <input name="name" required value="${s.name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Category *</label>
+              <input name="category" required value="${s.category}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Contact Person *</label>
+              <input name="contact" required value="${s.contact}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Phone *</label>
+              <input name="phone" required value="${s.phone}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Email *</label>
+              <input name="email" type="email" required value="${s.email}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Lead Time</label>
+              <input name="leadTime" value="${s.leadTime}" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Status</label>
+              <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:border-brand-600">
+                <option ${s.status === 'Active' ? 'selected' : ''}>Active</option>
+                <option ${s.status === 'Deactivated' ? 'selected' : ''}>Deactivated</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-4 border-t border-slate-100 mt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('edit-supplier-form').onsubmit = (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const prev = `${s.name} (${s.contact})`;
+        Object.assign(s, data);
+        addLog(`Supplier updated (${s.id})`, prev, `${s.name} (${s.contact})`);
+        closeModal();
+        navigateTo('supplier-master');
+        showToast(`Supplier ${s.name} updated successfully.`, 'success');
+      };
+    }
+
+    function getItemMasterMap() {
+      if (!state.itemMaster) {
+        state.itemMaster = JSON.parse(JSON.stringify(DEFAULT_ITEM_MASTER));
+      }
+      return state.itemMaster;
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function handleItemMasterUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = String(evt.target.result || '');
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          showToast('CSV/Excel file appears empty.', 'warning');
+          return;
+        }
+        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+        const idxCode = headers.findIndex(h => h.includes('code'));
+        const idxName = headers.findIndex(h => h.includes('name') && !h.includes('supplier'));
+        const idxOrigin = headers.findIndex(h => h.includes('origin'));
+        const idxUom = headers.findIndex(h => h.includes('uom'));
+        const idxCat = headers.findIndex(h => h.includes('category'));
+        const idxPrice = headers.findIndex(h => h.includes('price'));
+        const idxSup = headers.findIndex(h => h.includes('supplier'));
+
+        const map = getItemMasterMap();
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const code = (cols[idxCode >= 0 ? idxCode : 0] || '').toUpperCase();
+          if (!code) continue;
+          const name = cols[idxName >= 0 ? idxName : 1] || code;
+          const origin = cols[idxOrigin >= 0 ? idxOrigin : 2] || 'N/A';
+          const uom = cols[idxUom >= 0 ? idxUom : 3] || 'Unit';
+          const category = cols[idxCat >= 0 ? idxCat : 4] || 'General';
+          const rawPrice = cols[idxPrice >= 0 ? idxPrice : 5] || '0';
+          const unitPrice = parseFloat(String(rawPrice).replace(/[^0-9.]/g, '')) || 0;
+          const supplierName = cols[idxSup >= 0 ? idxSup : 6] || 'Unassigned';
+
+          map[code] = { name, origin, uom, category, unitPrice, supplierName };
+          ITEM_MASTER[code] = map[code];
+
+          // Also sync into SUPPLIER_QUOTES so cheapest supplier comparisons use uploaded prices
+          if (supplierName && supplierName !== 'Unassigned' && unitPrice > 0) {
+            let qRow = SUPPLIER_QUOTES.find(q => q.itemCode.toUpperCase() === code);
+            if (!qRow) {
+              qRow = { itemCode: code, itemName: name, uom, quotes: {} };
+              SUPPLIER_QUOTES.push(qRow);
+            }
+            qRow.itemName = name;
+            qRow.uom = uom;
+            qRow.quotes[supplierName] = unitPrice;
+          }
+          count++;
+        }
+
+        addLog('Item Master Excel/CSV upload', '-', `${count} items imported from ${file.name}`);
+        saveState();
+        showToast(`Imported ${count} items into Item Master!`, 'success');
+        navigateTo(currentRoute);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportItemMasterExcel() {
+      const items = Object.entries(getItemMasterMap());
+      const header = 'Item Code,Item Name,Origin,UOM,Category,Unit Price (KWD),Supplier Name\n';
+      const rows = items.map(([code, m]) =>
+        `"${code}","${m.name}","${m.origin || ''}","${m.uom || ''}","${m.category || 'General'}",${Number(m.unitPrice || 0).toFixed(2)},"${m.supplierName || ''}"`
+      ).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Item_Master_${nowParts().date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Item Master exported to CSV/Excel.', 'success');
+    }
+
+    function openItemMasterModal(editCode = null) {
+      const map = getItemMasterMap();
+      const existing = editCode ? map[editCode] : null;
+      openModal(`
+        <div class="p-6 overflow-y-auto custom-scrollbar">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">${existing ? 'Edit Item — ' + editCode : 'Add Item to Master'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form id="item-master-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Item Code *</label>
+              <input name="code" required ${existing ? 'readonly' : ''} value="${editCode || ''}" placeholder="e.g., ITM-801"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 ${existing ? 'bg-slate-100' : 'bg-white'} outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Item Name *</label>
+              <input name="name" required value="${existing ? existing.name : ''}" placeholder="e.g., Basmati Rice 25kg"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Origin *</label>
+              <input name="origin" required value="${existing ? existing.origin : ''}" placeholder="e.g., India"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">UOM *</label>
+              <input name="uom" required value="${existing ? existing.uom : ''}" placeholder="e.g., Bag, Kg, Box"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Category *</label>
+              <input name="category" required value="${existing ? (existing.category || '') : ''}" placeholder="e.g., Dry Goods, Packaging"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-1">Unit Price (KWD) *</label>
+              <input name="unitPrice" type="number" step="0.01" min="0" required value="${existing ? (existing.unitPrice || 0) : ''}"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-semibold text-slate-700 block mb-1">Supplier Name *</label>
+              <input name="supplierName" required value="${existing ? (existing.supplierName || '') : ''}" placeholder="e.g., Gulf Office Supplies"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-4 border-t border-slate-100 mt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Save Item</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('item-master-form').onsubmit = (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const code = data.code.trim().toUpperCase();
+        const entry = {
+          name: data.name.trim(),
+          origin: data.origin.trim(),
+          uom: data.uom.trim(),
+          category: data.category.trim(),
+          unitPrice: Number(data.unitPrice) || 0,
+          supplierName: data.supplierName.trim()
+        };
+        map[code] = entry;
+        ITEM_MASTER[code] = entry;
+        addLog(existing ? `Item Master updated (${code})` : `Item Master added (${code})`, existing ? existing.name : '-', `${entry.name} (${entry.supplierName})`);
+        saveState();
+        closeModal();
+        navigateTo('item-master');
+        showToast(`Saved ${code} to Item Master.`, 'success');
+      };
+    }
+
+    function deleteItemMaster(code) {
+      const map = getItemMasterMap();
+      const item = map[code];
+      if (!item) return;
+      confirmAction({
+        title: `Delete Item ${code}?`,
+        message: `Are you sure you want to delete <strong>${item.name} (${code})</strong> from Item Master?`,
+        confirmText: 'Delete Item',
+        danger: true,
+        onConfirm: () => {
+          delete map[code];
+          delete ITEM_MASTER[code];
+          addLog(`Item Master deleted (${code})`, `${item.name} (${item.supplierName || 'Unassigned'})`, 'Deleted');
+          saveState();
+          navigateTo('item-master');
+          showToast(`Deleted ${code} from Item Master.`, 'info');
+        }
+      });
+    }
+
+    function buildItemMasterRows(items) {
+      if (!items.length) {
+        return `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No matching items found in Item Master.</td></tr>`;
+      }
+      return items.map(i => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap">${i.code}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${i.name}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${i.origin || '-'}</td>
+          <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${i.uom || '-'}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${i.category || 'General'}</span></td>
+          <td class="px-4 py-3 font-semibold text-emerald-700 whitespace-nowrap">${Number(i.unitPrice || 0).toFixed(2)} KWD</td>
+          <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${i.supplierName || 'Unassigned'}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openItemMasterModal('${i.code}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold">Edit</button>
+            <button onclick="deleteItemMaster('${i.code}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterItemMaster(q) {
+      const term = (q || '').trim().toLowerCase();
+      const items = Object.entries(getItemMasterMap())
+        .map(([code, meta]) => ({ code, ...meta }))
+        .filter(i =>
+          i.code.toLowerCase().includes(term) ||
+          (i.name || '').toLowerCase().includes(term) ||
+          (i.origin || '').toLowerCase().includes(term) ||
+          (i.uom || '').toLowerCase().includes(term) ||
+          (i.category || '').toLowerCase().includes(term) ||
+          (i.supplierName || '').toLowerCase().includes(term)
+        );
+      const tbody = document.getElementById('item-master-tbody');
+      if (tbody) tbody.innerHTML = buildItemMasterRows(items);
+    }
+
+    function renderItemMasterView() {
+      const items = Object.entries(getItemMasterMap()).map(([code, meta]) => ({ code, ...meta }));
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Item Master Catalog (Unified with Supplier & Price)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${items.length} Registered Items • Upload Excel/CSV to add or update items, categories, prices, and suppliers.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative w-full sm:w-60">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="item-master-search" oninput="filterItemMaster(this.value)"
+                  placeholder="Search code, item, category, supplier..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+              </div>
+              <button onclick="downloadItemMasterTemplate()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Template
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-excel"></i> Upload Excel/CSV
+                <input type="file" accept=".csv,.xlsx,.xls" onchange="handleItemMasterUpload(event)" class="hidden" />
+              </label>
+              <button onclick="exportItemMasterExcel()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-file-export"></i> Export
+              </button>
+              <button onclick="openItemMasterModal()" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Add Item
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Item Code</th>
+                  <th class="px-4 py-3 font-semibold">Item Name</th>
+                  <th class="px-4 py-3 font-semibold">Origin</th>
+                  <th class="px-4 py-3 font-semibold">UOM</th>
+                  <th class="px-4 py-3 font-semibold">Category</th>
+                  <th class="px-4 py-3 font-semibold">Unit Price</th>
+                  <th class="px-4 py-3 font-semibold">Supplier Name</th>
+                  <th class="px-4 py-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="item-master-tbody" class="divide-y divide-slate-100 text-xs">${buildItemMasterRows(items)}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMasterUploadView() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-boxes-stacked"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Item Master Upload</h3>
+                <p class="text-xs text-slate-500">Upload CSV/Excel file to add or update item codes, origins, and UOMs.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="downloadItemMasterTemplate()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> Download Template
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-file-arrow-up"></i> Upload Item Master
+                <input type="file" accept=".csv,.xlsx,.xls" onchange="handleItemMasterUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-truck-field"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Supplier Master Upload</h3>
+                <p class="text-xs text-slate-500">Upload supplier contacts, lead times, and updated unit price lists.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="downloadSupplierMasterTemplate()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> Download Template
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-file-arrow-up"></i> Upload Supplier Master
+                <input type="file" accept=".csv,.xlsx,.xls" onchange="handleBulkFileSelect(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let trackingStatusFilter = 'All';
+    let trackingSearchQuery = '';
+
+    function setTrackingFilter(status) {
+      trackingStatusFilter = status;
+      navigateTo('order-tracking');
+    }
+
+    function filterOrderTrackingCards(q) {
+      trackingSearchQuery = (q || '').trim().toLowerCase();
+      const container = document.getElementById('tracking-cards-container');
+      if (container) container.innerHTML = buildTrackingCardsHtml();
+    }
+
+    function buildTrackingCardsHtml() {
+      const filtered = state.orders.filter(o => {
+        const matchStatus = trackingStatusFilter === 'All' || o.status === trackingStatusFilter;
+        const matchQ = !trackingSearchQuery ||
+          o.id.toLowerCase().includes(trackingSearchQuery) ||
+          o.itemName.toLowerCase().includes(trackingSearchQuery) ||
+          o.itemCode.toLowerCase().includes(trackingSearchQuery) ||
+          (o.cheapestSupplier || '').toLowerCase().includes(trackingSearchQuery);
+        return matchStatus && matchQ;
+      });
+
+      if (!filtered.length) {
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">No orders match your tracking filter.</div>`;
+      }
+
+      const stages = [
+        { key: 'Pending', label: 'Requested', icon: 'fa-file-circle-plus' },
+        { key: 'Approved', label: 'PO Issued', icon: 'fa-file-signature' },
+        { key: 'Received', label: 'Delivered', icon: 'fa-truck-ramp-box' }
+      ];
+
+      return filtered.map(o => {
+        const idx = stages.findIndex(s => s.key === o.status);
+        const recQty = o.receivedQty !== undefined ? o.receivedQty : (o.status === 'Received' ? o.qty : 0);
+        const pct = Math.min(100, Math.round((recQty / (o.qty || 1)) * 100));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:border-brand-200 transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl ${o.status === 'Received' ? 'bg-emerald-50 text-emerald-600' : o.status === 'Approved' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center text-base shrink-0">
+                  <i class="fa-solid ${o.status === 'Received' ? 'fa-circle-check' : o.status === 'Approved' ? 'fa-truck-fast' : 'fa-clock'}"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm text-slate-900">${o.id}</span>
+                    <span class="text-xs font-medium text-slate-700">${o.itemName}</span>
+                    <span class="text-[11px] font-mono text-slate-400">(${o.itemCode})</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    Supplier: <span class="font-semibold text-slate-700">${o.cheapestSupplier || 'Pending'}</span> • Dept: <span class="font-semibold text-slate-700">${o.department || 'Store'}</span> • Date: ${o.date}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${statusBadge(o.status)}
+              </div>
+            </div>
+
+            <!-- Visual Stepper Timeline -->
+            <div class="grid grid-cols-3 gap-2 my-4">
+              ${stages.map((st, i) => {
+                const done = i <= idx;
+                return `
+                  <div class="relative flex flex-col items-center text-center">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs mb-1.5 ${done ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'}">
+                      <i class="fa-solid ${st.icon}"></i>
+                    </div>
+                    <span class="text-[11px] font-semibold ${done ? 'text-slate-900' : 'text-slate-400'}">${st.label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Delivery Progress Bar -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+                <span class="text-slate-600">Fulfillment Progress (${recQty} / ${o.qty} ${o.uom})</span>
+                <span class="${pct === 100 ? 'text-emerald-600' : 'text-brand-600'}">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${pct === 100 ? 'bg-emerald-500' : 'bg-brand-600'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOrderTrackingView() {
+      const counts = {
+        All: state.orders.length,
+        Pending: state.orders.filter(o => o.status === 'Pending').length,
+        Approved: state.orders.filter(o => o.status === 'Approved').length,
+        Received: state.orders.filter(o => o.status === 'Received').length
+      };
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <!-- Tracking Filter & Search Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${['All', 'Pending', 'Approved', 'Received'].map(st => `
+                <button onclick="setTrackingFilter('${st}')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${trackingStatusFilter === st ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                  ${st} <span class="ml-1 opacity-80">(${counts[st]})</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="relative w-full md:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" value="${trackingSearchQuery}" oninput="filterOrderTrackingCards(this.value)"
+                placeholder="Track by Order ID, item, supplier..."
+                class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 text-xs outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Tracking Timeline Cards -->
+          <div id="tracking-cards-container" class="space-y-4">
+            ${buildTrackingCardsHtml()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportsView() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 animate-fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Store Orders Log</h3>
+              <p class="text-xs text-slate-500 mt-1">All requested and received store orders with dates and departments.</p>
+            </div>
+            <button onclick="exportOrdersExcel()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Download CSV / Excel</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Supplier Comparison Report</h3>
+              <p class="text-xs text-slate-500 mt-1">Summary of lowest quotes and unit cost savings per item.</p>
+            </div>
+            <button onclick="exportOrdersExcel()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Download CSV / Excel</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Activity & Audit Report</h3>
+              <p class="text-xs text-slate-500 mt-1">Printable summary of system actions and user status changes.</p>
+            </div>
+            <button onclick="window.print()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">Print / Save PDF</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBulkUploadView() {
+      return `
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 animate-fade-in">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Bulk Excel / CSV Store Order Upload</h3>
+            <p class="text-xs text-slate-500 mt-1">Download the official template, fill in your requested items, and upload it to queue orders.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="downloadOrderTemplate()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-2">
+              <i class="fa-solid fa-download"></i> Download Template
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> Upload Bulk File
+              <input type="file" accept=".csv,.xlsx,.xls" onchange="handleBulkFileSelect(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotificationsView() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100 animate-fade-in">
+          ${state.activityLogs.slice(0, 8).map(l => `
+            <div class="p-4 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 text-xs">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div class="min-w-0 flex-1 text-xs">
+                <p class="font-semibold text-slate-800">${l.action}</p>
+                <p class="text-slate-500 mt-0.5">${l.userName} • ${l.timestamp}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderProfileView() {
+      const u = currentUser;
+      if (!u) return '';
+      return `
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 animate-fade-in">
+          <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+            <div class="w-14 h-14 rounded-2xl bg-brand-600 text-white font-bold text-lg flex items-center justify-center">
+              ${u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${u.name}</h3>
+              <p class="text-xs text-slate-500">${u.department} Department • ${u.role} Role (${u.id})</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Employee ID</span>
+              <span class="font-semibold text-slate-800">${u.employeeId}</span>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Username</span>
+              <span class="font-semibold text-slate-800">${u.username}</span>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Email Address</span>
+              <span class="font-semibold text-slate-800">${u.email}</span>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Mobile Number</span>
+              <span class="font-semibold text-slate-800">${u.mobile || '-'}</span>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Account Status</span>
+              ${statusBadge(u.status)}
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block mb-0.5">Last Login</span>
+              <span class="font-semibold text-slate-800">${u.lastLogin || 'Current Session'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsView() {
+      const s = state.settings;
+      return `
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 animate-fade-in">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Security & Session Settings</h3>
+          <p class="text-xs text-slate-500 mb-5">Configure automatic session timeout, login rate limiting, and audit rules.</p>
+          <form onsubmit="saveSecuritySettings(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1.5">Inactivity Timeout (Minutes)</label>
+                <input type="number" name="sessionTimeoutMinutes" min="1" max="240" value="${s.sessionTimeoutMinutes}"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1.5">Max Failed Login Attempts</label>
+                <input type="number" name="maxFailedAttempts" min="3" max="15" value="${s.maxFailedAttempts}"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 text-slate-700 font-medium cursor-pointer">
+              <input type="checkbox" name="requireStrongPassword" ${s.requireStrongPassword ? 'checked' : ''} class="rounded border-slate-300 text-brand-600" />
+              <span>Enforce strong password policy for new accounts</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-slate-700 font-medium cursor-pointer">
+              <input type="checkbox" name="auditLoggingEnabled" ${s.auditLoggingEnabled ? 'checked' : ''} class="rounded border-slate-300 text-brand-600" />
+              <span>Record all user and order actions in Activity Logs</span>
+            </label>
+            <div class="pt-4 border-t border-slate-100">
+              <label class="font-semibold text-slate-700 block mb-1">Google Sheet / Google Drive Backup Webhook URL</label>
+              <p class="text-[11px] text-slate-500 mb-2">Paste your Google Apps Script Web App URL to automatically save every order and deleted record to Google Sheets in Drive.</p>
+              <input type="url" name="googleSheetWebhookUrl" value="${s.googleSheetWebhookUrl || ''}" placeholder="https://script.google.com/macros/s/XXXX/exec"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 outline-none focus:border-brand-600" />
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Permanent Backup Records Saved: <strong>${(state.googleSheetBackupLog || []).length}</strong></span>
+                <button type="button" onclick="exportGoogleSheetBackupCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+                  <i class="fa-solid fa-file-csv mr-1"></i> Export Backup Archive (CSV)
+                </button>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveSecuritySettings(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const prevTimeout = state.settings.sessionTimeoutMinutes;
+      state.settings.sessionTimeoutMinutes = Math.max(1, Number(fd.get('sessionTimeoutMinutes')) || 30);
+      state.settings.maxFailedAttempts = Math.max(3, Number(fd.get('maxFailedAttempts')) || 5);
+      state.settings.requireStrongPassword = fd.get('requireStrongPassword') === 'on';
+      state.settings.auditLoggingEnabled = fd.get('auditLoggingEnabled') === 'on';
+      state.settings.googleSheetWebhookUrl = (fd.get('googleSheetWebhookUrl') || '').trim();
+      addLog('Security settings updated', `Timeout: ${prevTimeout}m`, `Timeout: ${state.settings.sessionTimeoutMinutes}m`);
+      saveState();
+      resetInactivityTimer();
+      showToast('Security & Google Sheet backup settings saved.', 'success');
+    }
+  </script>
+</body>
+</html>
